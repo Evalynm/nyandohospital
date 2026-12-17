@@ -1,0 +1,209 @@
+from django.http import JsonResponse
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.shortcuts import render
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from datetime import datetime, time
+from appointments.models import Appointment
+from departments.models import Department
+from doctors.models import Doctor
+from patients.models import Patient
+from services.models import Service
+from .forms import MaternityAppointmentForm
+
+
+def home(request):
+    departments = Department.objects.filter(is_active=True)
+    if request.method == 'POST':
+        patient_profile = getattr(request.user, 'patient_profile', None) if request.user.is_authenticated else None
+        if patient_profile:
+            full_name = f'{patient_profile.patient.first_name} {patient_profile.patient.last_name}'.strip()
+            phone = patient_profile.patient.phone
+        else:
+            full_name = request.POST.get('full_name', '').strip()
+            phone = request.POST.get('phone', '').strip()
+        department_id = request.POST.get('department', '').strip()
+        preferred_date = request.POST.get('preferred_date', '').strip()
+
+        if not full_name or not phone or not department_id or not preferred_date:
+            messages.error(request, 'Please enter your name and phone number, choose a department, and select a preferred date.')
+        else:
+            try:
+                visit_date = datetime.strptime(preferred_date, '%Y-%m-%d').date()
+                if visit_date < timezone.localdate():
+                    raise ValueError('The preferred date must be today or later.')
+                department = departments.filter(pk=department_id).first() if department_id else None
+                if department_id and department is None:
+                    raise ValueError('Please select a valid department.')
+
+                if patient_profile:
+                    patient = patient_profile.patient
+                else:
+                    name_parts = full_name.split(maxsplit=1)
+                    patient, created = Patient.objects.get_or_create(
+                        phone=phone,
+                        defaults={
+                            'first_name': name_parts[0],
+                            'last_name': name_parts[1] if len(name_parts) > 1 else name_parts[0],
+                        },
+                    )
+                scheduled_for = timezone.make_aware(datetime.combine(visit_date, time(9, 0)))
+                appointment = Appointment.objects.create(
+                    patient=patient,
+                    department=department,
+                    scheduled_for=scheduled_for,
+                    status=Appointment.Status.REQUESTED,
+                )
+                messages.success(request, f'Appointment request {appointment.reference} has been received. Our team will contact you to confirm the visit.')
+                return redirect('/#book')
+            except ValueError as error:
+                messages.error(request, str(error) or 'Please enter a valid preferred date.')
+
+    context = {
+        'departments': departments,
+        'doctors': Doctor.objects.filter(is_active=True).select_related('department')[:8],
+        'services': Service.objects.filter(is_available=True, is_proposed=False).select_related('department'),
+        'featured_services': Service.objects.filter(is_available=True, is_proposed=False).select_related('department')[:6],
+        'proposed_services': Service.objects.filter(is_available=True, is_proposed=True).select_related('department'),
+    }
+    return render(request, 'index.html', context)
+
+
+def health_check(request):
+    return JsonResponse({'status': 'ok', 'service': 'Nyando Hospital'})
+
+
+def mother_baby_care(request):
+    patient_profile = getattr(request.user, 'patient_profile', None) if request.user.is_authenticated else None
+    form = MaternityAppointmentForm(request.POST or None)
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect(f'/portal/login/?next={request.path}#appointment')
+        if not patient_profile:
+            messages.error(request, 'A registered patient account is required to request and track an appointment.')
+            return redirect('mother-baby-care')
+        if form.is_valid():
+            data = form.cleaned_data
+            department = Department.objects.filter(is_active=True, name__icontains='maternity').first()
+            if not department:
+                department = Department.objects.filter(is_active=True, name__icontains='reproductive').first()
+            appointment = Appointment.objects.create(
+                patient=patient_profile.patient,
+                doctor=data['doctor'],
+                department=department,
+                scheduled_for=timezone.make_aware(datetime.combine(data['preferred_date'], time(9, 0))),
+                reason=data['additional_information'],
+                is_maternity=True,
+                mother_full_name=data['mother_full_name'],
+                mother_phone=data['mother_phone'],
+                mother_email=data['mother_email'],
+                mother_date_of_birth=data['mother_date_of_birth'],
+                pregnancy_trimester=data['pregnancy_trimester'],
+                expected_delivery_date=data['expected_delivery_date'],
+            )
+            messages.success(request, f'Maternity appointment request {appointment.reference} received. The care team will contact you to confirm your visit.')
+            return redirect(f'/portal/patient/appointments/?reference={appointment.reference}')
+    return render(request, 'mother_baby_care.html', {
+        'form': form,
+        'doctors': form.fields['doctor'].queryset,
+        'patient_profile': patient_profile,
+    })
+
+
+def content_page(request, page):
+    page_data = {
+        'about': {
+            'title': 'About Nyando Hospital',
+            'intro': 'Compassionate healthcare, close to home.',
+            'description': 'We are here to support individuals and families with attentive care and clear guidance. Our team can help you find the right service and plan your next step.',
+        },
+        'services': {
+            'title': 'Medical Services',
+            'intro': 'Explore care for you and your family.',
+            'description': 'Browse the services available at Nyando Hospital. Contact our team if you have questions about a service or need help planning a visit.',
+        },
+        'doctors': {
+            'title': 'Our Doctors',
+            'intro': 'Meet the clinical team supporting our community.',
+            'description': 'Learn about our clinicians and their specialties. Contact us to find the right clinician for your needs.',
+        },
+        'community': {
+            'title': 'Our Community',
+            'intro': 'Care is built around people and community.',
+            'description': 'Healthcare starts with listening. Explore moments and stories connected to community care in Kenya.',
+        },
+        'contact': {
+            'title': 'Contact Nyando Hospital',
+            'intro': 'We are ready to help you plan your visit.',
+            'description': 'Reach our team by phone or email, or send an appointment request online. We will help you with the next steps.',
+        },
+    }
+    context = {'page': page, **page_data[page]}
+    if page == 'services':
+        context['services'] = Service.objects.filter(
+            is_available=True, is_proposed=False
+        ).select_related('department')
+        context['proposed_services'] = Service.objects.filter(
+            is_available=True, is_proposed=True
+        )
+    elif page == 'doctors':
+        context['doctors'] = Doctor.objects.filter(is_active=True).select_related('department')
+    elif page == 'community':
+        context['gallery'] = [
+            ('images/community-outreach-clinic.jpg', 'Healthcare team at a community clinic', 'Community health outreach', 'Listening and providing care close to home'),
+            ('images/operating-room-care.jpg', 'Clinician working in an operating room', 'Care in the operating room', 'Clinical teams supporting patient care'),
+            ('images/pharmacy-team.jpg', 'Healthcare worker in a pharmacy', 'Pharmacy care', 'Helping patients with their medicines'),
+            ('images/clinician-profile.jpg', 'Clinician in a white coat', 'Our healthcare professionals', 'People dedicated to caring for others'),
+            ('images/healthcare-advocacy.jpg', 'Healthcare worker at an advocacy event in Kenya', 'Healthcare advocacy in Kenya', 'This image is from a wider healthcare story, not a Nyando Hospital event.'),
+        ]
+    elif page == 'contact':
+        context['departments'] = Department.objects.filter(is_active=True)
+    return render(request, 'content_page.html', context)
+
+
+def service_detail(request, service_slug):
+    service = get_object_or_404(Service, slug=service_slug, is_available=True)
+    image_catalog = {
+        'outpatient-services': [
+            ('images/outpatient-consultation.jpg', 'A doctor consulting a patient'),
+            ('images/outpatient-follow-up.jpg', 'Doctor and patient discussing follow-up care'),
+            ('images/outpatient-checkup.jpg', 'A clinician checking a patient’s blood pressure'),
+        ],
+        'emergency-services': [
+            ('images/emergency-response-team.jpg', 'Emergency team transporting a patient'),
+            ('images/emergency-outreach-care.jpg', 'A healthcare worker providing emergency support'),
+            ('images/ambulance-care.jpg', 'A paramedic caring for a patient in an ambulance'),
+        ],
+        'maternity-and-reproductive-health': [
+            ('images/community-outreach-clinic.jpg', 'Healthcare team at a community clinic'),
+            ('images/clinician-profile.jpg', 'Healthcare professional'),
+        ],
+        'pediatric-services': [
+            ('images/outpatient-consultation.jpg', 'Doctor consulting a young patient'),
+            ('images/community-outreach-clinic.jpg', 'Healthcare team at a community clinic'),
+        ],
+        'pharmacy-services': [
+            ('images/pharmacy-team.jpg', 'Healthcare worker in a pharmacy'),
+        ],
+        'surgical-services': [
+            ('images/operating-room-care.jpg', 'Clinician working in an operating room'),
+        ],
+        'inpatient-services': [
+            ('images/services-patient-room.jpg', 'Hospital patient room'),
+        ],
+        'radiology-and-imaging': [
+            ('images/outpatient-checkup.jpg', 'A patient receiving a clinical checkup'),
+        ],
+    }
+    context = {
+        'service': service,
+        'service_items': [line.strip() for line in service.details.splitlines() if line.strip()],
+        'service_images': image_catalog.get(service.slug, [
+            ('images/community-health-outreach.jpg', 'Healthcare team supporting the community'),
+        ]),
+        'related_services': Service.objects.filter(
+            is_available=True, is_proposed=service.is_proposed
+        ).exclude(pk=service.pk).order_by('sort_order')[:4],
+    }
+    return render(request, 'service_detail.html', context)

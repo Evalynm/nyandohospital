@@ -1,0 +1,30 @@
+{% extends 'portal/base.html' %}
+{% block title %}Staff Dashboard | Nyando Hospital{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+  <div><p class="portal-eyebrow">EMPLOYEE PORTAL · {{ profile.get_role_display|upper }}</p><h1>Welcome, {{ user.first_name|default:user.username }}.</h1><p>{{ profile.department.name }} · {{ profile.job_title }}</p></div>
+  {% if profile.role == 'administrator' and user.is_staff %}<a class="portal-submit compact-submit" href="/admin/">Open administration <span>→</span></a>{% endif %}
+</div>
+<div class="stat-grid">
+  <article class="stat-card"><span class="stat-icon blue-icon">▦</span><span><small>Appointments shown</small><b>{{ appointments|length }}</b></span></article>
+  <article class="stat-card"><span class="stat-icon green-icon">✓</span><span><small>Role</small><b class="role-stat">{{ profile.get_role_display }}</b></span></article>
+  <article class="stat-card"><span class="stat-icon pale-icon">⌂</span><span><small>Department</small><b class="role-stat">{{ profile.department.name }}</b></span></article>
+</div>
+<section class="dashboard-panel">
+  <div class="panel-heading"><div><h2>{% if profile.role == 'doctor' %}My assigned appointments{% else %}Department schedule{% endif %}</h2><p>Patient information is shown only to authorized hospital employees.</p></div></div>
+  {% if appointments %}
+  <div class="table-scroll"><table><thead><tr><th>Reference</th><th>Patient</th><th>Phone</th><th>Date &amp; time</th><th>Doctor</th><th>Status</th>{% if can_manage %}<th>Manage</th>{% endif %}</tr></thead><tbody>
+  {% for appointment in appointments %}<tr>
+    <td>{{ appointment.reference }}</td><td>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</td><td>{{ appointment.patient.phone }}</td>
+    <td>{{ appointment.scheduled_for|date:'D, d M Y' }}<small>{{ appointment.scheduled_for|time:'g:i A' }}</small></td><td>{{ appointment.doctor|default:'Unassigned' }}</td>
+    <td><span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+    {% if can_manage %}<td><form method="post" action="{% url 'staff-appointment-update' appointment.reference %}" class="inline-update">{% csrf_token %}
+      <select name="status" aria-label="Status for {{ appointment.reference }}">{% for value,label in status_choices %}<option value="{{ value }}"{% if appointment.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <select name="doctor" aria-label="Doctor for {{ appointment.reference }}"><option value="">No doctor preference</option>{% for clinician in doctor_choices %}{% if clinician.department_id == appointment.department_id %}<option value="{{ clinician.pk }}"{% if appointment.doctor_id == clinician.pk %} selected{% endif %}>{{ clinician }}</option>{% endif %}{% endfor %}</select>
+      <input type="date" name="preferred_date" aria-label="New date for {{ appointment.reference }}"><input type="time" name="preferred_time" step="1800" aria-label="New time for {{ appointment.reference }}"><button type="submit">Save</button>
+    </form></td>{% endif %}
+  </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span>▦</span><h3>No appointments to show</h3><p>Appointments assigned to your role or department will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}

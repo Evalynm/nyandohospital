@@ -1,0 +1,87 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f9ff">
+  <meta name="description" content="Trusted, compassionate healthcare for families in Nyando.">
+  <title>Nyando Hospital | Quality Healthcare for a Healthier Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261216-still-background">
+  <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="header home-header"><div class="container nav-wrap">
+    <a class="brand" href="#home" aria-label="Nyando Hospital home"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="#book">Book Appointment <span>→</span></a><a href="/portal/login/">Patient portal</a></nav>
+  </div></header>
+
+  <main id="main-content">
+    <section class="hero" id="home"><div class="container hero-layout">
+      <div class="hero-copy"><p class="eyebrow">YOUR HEALTH, OUR PRIORITY</p><h1>Quality Healthcare<br>for Your Family,<br><em>Close to Home</em></h1><p class="hero-desc">We provide compassionate medical care with experienced professionals and modern facilities, close to home for you and your family.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#book">▣ &nbsp; Book Appointment <span>→</span></a><a class="video-btn" href="#about"><span class="play">▶</span> Learn About Us</a></div>
+        <div class="trust-row"><div><span class="stat-value">Care</span><span><b>Comprehensive services</b><small>Support for every stage of life</small></span></div><div><span class="stat-value">Team</span><span><b>Experienced clinicians</b><small>Here to listen and guide</small></span></div><div><span class="stat-value">Local</span><span><b>Rooted in our community</b><small>Quality care, close to home</small></span></div></div>
+      </div>
+      <div class="hero-visual" aria-label="Nyando Hospital care team"><div class="hero-shape"></div><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Nyando healthcare team supporting families"><div class="hero-image-note"><span>✚</span><b>Care, close to home<small>Here for Nyando families</small></b></div><span class="hero-plus" aria-hidden="true">✚ &nbsp; ✚</span></div>    </div><div class="health-badge"><span>♡</span><b>Your Health<br>Matters</b></div></section>
+
+    <section class="care-finder container" aria-label="Find care at Nyando Hospital"><div class="care-finder-heading"><span class="finder-icon">✚</span><span><b>How can we help?</b><small>Find care and plan your visit</small></span></div><a href="#services"><span class="finder-label">EXPLORE</span><b>Medical services</b><span class="finder-arrow">↗</span></a><a href="#doctors"><span class="finder-label">MEET</span><b>Our clinical team</b><span class="finder-arrow">↗</span></a><a class="finder-action" href="#book">Book an appointment <span>→</span></a></section>
+    <section class="feature-row container" id="about"><div class="clinic-photo"><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Healthcare team meeting with families at a community clinic"><div class="clinic-caption"><span class="brand-mark">✚</span><b>Nyando Hospital<small>Care, close to home</small></b></div></div>
+      <article class="feature-card"><span class="feature-icon">⚕</span><h2>Our Clinic</h2><b class="feature-subtitle">Modern &amp; Comfortable</b><p>A welcoming environment with attentive staff and essential care for your family.</p><a href="#contact">Learn More <span>→</span></a></article>
+      <article class="feature-card"><span class="feature-icon">♧</span><h2>Our Services</h2><b class="feature-subtitle">Comprehensive Care</b><p>From preventive care to treatment, our team is here to support your health.</p><a href="#services">Explore Services <span>→</span></a></article>
+      <article class="feature-card"><span class="feature-icon">▦</span><h2>Easy Appointments</h2><b class="feature-subtitle">Book in Minutes</b><p>Send an appointment request and our team will help you plan your visit.</p><a href="#book">Book Now <span>→</span></a></article>
+    </section>
+
+    <section class="doctors-section" id="doctors"><div class="container doctors-layout"><div class="doctors-intro"><p class="eyebrow">HERE FOR YOU</p><h2>Meet Our<br>Expert <em>Doctors</em></h2><p>Our caring team is here to listen, guide, and provide the support you need at every step.</p><div class="slider-controls"><button type="button" class="doctor-prev" aria-label="Scroll doctors left">←</button><button type="button" class="doctor-next" aria-label="Scroll doctors right">→</button></div></div>
+      <div class="doctor-list" id="doctor-list">
+        {% for doctor in doctors %}
+        <article class="doctor-card"><div class="doctor-photo"><img src="{% if doctor.photo_url %}{{ doctor.photo_url }}{% else %}{% static 'images/clinician-profile.jpg' %}{% endif %}" alt="{{ doctor }}"></div><h3>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h3><p>{{ doctor.specialty }}</p><small>✦ &nbsp; Nyando Hospital</small><a href="mailto:info@nyandohospital.co.ke?subject=Doctor%20enquiry">Contact us <span>→</span></a></article>
+        {% empty %}
+        <article class="doctor-empty"><span class="feature-icon">♙</span><h3>Our clinical team</h3><p>Our team is ready to help with your care. Contact us to find the right clinician for your needs.</p><a href="#contact">Talk to our team <span>→</span></a></article>
+        {% endfor %}
+      </div>
+    </div></section>
+
+    <section class="community-gallery" id="community"><div class="container"><div class="gallery-heading"><p class="eyebrow">OUR PEOPLE &amp; COMMUNITY</p><h2>Care in Our Community</h2><p>Meet the people and moments that are part of healthcare in Kenya.</p></div><div class="gallery-grid">
+      <figure class="gallery-card gallery-wide"><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Healthcare team providing care at a community clinic" loading="lazy"><figcaption><b>Community health outreach</b><span>Listening and providing care close to home</span></figcaption></figure>
+      <figure class="gallery-card"><img src="{% static 'images/operating-room-care.jpg' %}" alt="Clinician working with manual ventilation equipment in an operating room" loading="lazy"><figcaption><b>Care in the operating room</b><span>Clinical teams supporting patient care</span></figcaption></figure>
+      <figure class="gallery-card"><img src="{% static 'images/pharmacy-team.jpg' %}" alt="Healthcare worker in a pharmacy" loading="lazy"><figcaption><b>Pharmacy care</b><span>Helping patients with their medicines</span></figcaption></figure>
+      <figure class="gallery-card"><img src="{% static 'images/clinician-profile.jpg' %}" alt="Clinician in a white coat" loading="lazy"><figcaption><b>Our healthcare professionals</b><span>People dedicated to caring for others</span></figcaption></figure>
+    </div></div></section>
+
+    <section class="project-services-section" id="services"><div class="container" id="all-services">
+      <div class="project-services-heading"><p class="eyebrow">NYANDO HOSPITAL · QUALITY CARE</p><h2>Our Medical <em>Services</em></h2><p>Explore the care we provide for you and your family.</p></div>
+      <div class="project-service-list">
+        {% for service in services %}<article class="project-service-card {{ service.slug }}{% if forloop.counter|divisibleby:2 %} reverse{% endif %}"><a class="project-service-image" href="{% url 'service-detail' service_slug=service.slug %}">{% if service.image_path %}<img src="{% static service.image_path %}" alt="{{ service.name }} at Nyando Hospital" loading="lazy">{% else %}<img src="{% static 'images/community-health-outreach.jpg' %}" alt="Healthcare team supporting the community" loading="lazy">{% endif %}<span>{{ forloop.counter|stringformat:'02d' }} · Nyando Hospital</span></a><div class="project-service-copy"><p class="eyebrow">{% if service.department %}{{ service.department.name }}{% else %}CLINICAL CARE{% endif %}</p><h3>{{ service.name }}</h3><p class="service-summary">{{ service.description }}</p>{% if service.details %}<ul>{% for line in service.details.splitlines %}<li><span>●</span>{{ line }}</li>{% endfor %}</ul>{% endif %}<a class="service-open" href="{% url 'service-detail' service_slug=service.slug %}">Learn more <span>→</span></a></div></article>{% endfor %}
+      </div>
+      {% if proposed_services %}<div class="proposed-heading"><p class="eyebrow">FUTURE CARE OPTIONS</p><h2>Additional Services to Consider</h2></div><div class="proposed-list">{% for service in proposed_services %}<a href="{% url 'service-detail' service_slug=service.slug %}"><b>{{ service.name }}</b>{% if service.details %}<span>{{ service.details|linebreaksbr }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}
+    </div></section>
+
+    <section class="booking-section" id="book"><div class="container booking-layout"><div class="booking-copy"><span class="booking-icon">▦</span><div><h2>Book Your Appointment</h2><p>Take the first step towards better health. Send a request and our team will help arrange your visit.</p></div></div>
+      <form class="booking-form" method="post" action="{% url 'home' %}#book">
+        {% csrf_token %}
+        {% if messages %}{% for message in messages %}<p class="form-message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+        {% if user.is_authenticated and user.patient_profile %}<p class="form-message">Booking for {{ user.patient_profile.patient.first_name }} {{ user.patient_profile.patient.last_name }} · {{ user.patient_profile.patient.phone }}</p>{% else %}<label>Full Name<input name="full_name" type="text" placeholder="Enter your name" autocomplete="name" required></label>
+        <label>Phone Number<input name="phone" type="tel" placeholder="Enter your phone" autocomplete="tel" required></label>{% endif %}
+        <label>Select Department<select name="department" required><option value="">Choose department</option>{% for department in departments %}<option value="{{ department.pk }}">{{ department.name }}</option>{% endfor %}</select></label>
+        <label>Preferred Date<input name="preferred_date" type="date" required></label>
+        <button type="submit" class="submit-btn">▣ &nbsp; Book Appointment</button>
+      </form>
+    </div></section>
+  </main>
+
+  <footer class="footer-reference" id="contact"><div class="footer-card container"><img class="footer-image" src="{% static 'images/ambulance-care.jpg' %}" alt="Paramedic providing care inside an ambulance" loading="lazy"><div class="footer-content">
+    <div class="footer-promo"><p class="eyebrow">NYANDO HOSPITAL</p><h2>Compassionate care for you<br>and your family</h2><a class="footer-cta" href="#book">Make an Appointment <span>↗</span></a></div>
+    <div class="footer-contact-row"><a href="tel:+254700000000">☎ &nbsp; +254 700 000 000</a><a href="mailto:info@nyandohospital.co.ke">✉ &nbsp; info@nyandohospital.co.ke</a><span>⌖ &nbsp; Nyando, Kenya</span></div>
+    <div class="footer-link-grid"><div><h3>Patient Care</h3><a href="{% url 'service-detail' 'outpatient-services' %}">Outpatient Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a><a href="{% url 'service-detail' 'inpatient-services' %}">Inpatient Services</a></div><div><h3>Our Services</h3><a href="{% url 'service-detail' 'maternity-and-reproductive-health' %}">Maternity &amp; Reproductive Health</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'laboratory-services' %}">Laboratory Services</a></div><div><h3>About Nyando</h3><a href="#about">About our hospital</a><a href="#doctors">Our doctors</a><a href="#community">Community care</a></div><div><h3>Get in Touch</h3><a href="#book">Request an appointment</a><a href="tel:+254700000000">Call our team</a><a href="mailto:info@nyandohospital.co.ke">Send us an email</a></div></div>
+    <div class="footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Serving our community with care.</span></div>
+  </div></div></footer>
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% include 'chat_widget.html' %}
+  <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
+</body>
+</html>

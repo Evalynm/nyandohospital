@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mother and baby care at Nyando Hospital, from antenatal visits and safe delivery to postnatal and newborn support.">
+  <meta name="theme-color" content="#f4fbfa"><title>Mother &amp; Baby Care | Nyando Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261216-still-background">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/mother-baby.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+</head>
+<body class="mother-baby-page">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="header"><div class="container nav-wrap">
+    <a class="brand" href="{% url 'home' %}" aria-label="Nyando Hospital home"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="#appointment">Book Appointment <span>→</span></a><a href="{% url 'portal-login' %}">Patient portal</a></nav>
+  </div></header>
+  <main id="main-content">
+    <section class="mb-hero"><div class="container mb-hero-inner"><div class="mb-hero-copy"><p class="eyebrow">NYANDO HOSPITAL · MOTHER &amp; BABY CARE</p><h1>Caring for Every Mother, <em>Every Baby</em></h1><p>Thoughtful support for your pregnancy, birth and your baby’s first days. Our care team is here to help you feel informed and cared for at every step.</p><a class="primary-btn" href="#appointment">Book an Appointment <span>→</span></a><div class="mb-hero-note"><span>♡</span> Compassionate care for growing families</div></div><div class="mb-hero-photo"><img src="{% static 'images/register-healthcare.jpg' %}" alt="Hospital clinicians ready to support mothers and families"><span>Care for you. Care for your little one.</span></div></div></section>
+    <section class="mb-trust"><div class="container"><span>Pregnancy care</span><i></i><span>Birth support</span><i></i><span>Newborn guidance</span><i></i><span>Family education</span></div></section>
+    <section class="mb-section container" id="care"><div class="mb-section-heading"><p class="eyebrow">CARE THROUGH EVERY STAGE</p><h2>Here for your whole journey</h2><p>Personalised maternity and newborn support, with clear guidance for you and your family.</p></div>
+      <div class="mb-service-grid">
+        <article class="mb-service-card"><span class="mb-icon pink">♡</span><p class="mb-card-step">01 · BEFORE BABY</p><h3>Antenatal care</h3><p>Regular pregnancy check-ups, wellbeing reviews and guidance to help you prepare for birth.</p><a href="#appointment">Plan a visit <b>→</b></a></article>
+        <article class="mb-service-card"><span class="mb-icon blue">✦</span><p class="mb-card-step">02 · BIRTH DAY</p><h3>Safe delivery services</h3><p>Skilled maternity care, birth planning and attentive support for you and your baby during delivery.</p><a href="#appointment">Talk to our team <b>→</b></a></article>
+        <article class="mb-service-card"><span class="mb-icon teal">♡</span><p class="mb-card-step">03 · AFTER BIRTH</p><h3>Postnatal care</h3><p>Follow-up checks and practical support for recovery, feeding and your family’s wellbeing.</p><a href="#appointment">Arrange follow-up <b>→</b></a></article>
+        <article class="mb-service-card"><span class="mb-icon blue">✧</span><p class="mb-card-step">04 · FIRST DAYS</p><h3>Newborn baby care</h3><p>Newborn checks and guidance on feeding, warmth, hygiene and when to seek help.</p><a href="#appointment">Ask about baby care <b>→</b></a></article>
+      </div>
+    </section>
+    <section class="mb-learning"><div class="container mb-learning-inner"><div><p class="eyebrow">KNOWLEDGE FOR CONFIDENCE</p><h2>Feel informed at every step</h2><p>Our care team can talk with you about pregnancy, birth preparation, nutrition, breastfeeding, newborn care and recovery after delivery.</p><a class="mb-text-link" href="#appointment">Ask for guidance at your visit <span>→</span></a></div><div class="mb-learning-points"><div><span>01</span><p><b>Pregnancy education</b><small>Understand check-ups and changes through each trimester.</small></p></div><div><span>02</span><p><b>Birth preparation</b><small>Discuss your preferences and plan for your delivery.</small></p></div><div><span>03</span><p><b>Care after birth</b><small>Get support with recovery, feeding and newborn wellbeing.</small></p></div></div></div></section>
+    <section class="mb-section container mb-faq" id="questions"><div class="mb-section-heading"><p class="eyebrow">GOOD TO KNOW</p><h2>Frequently asked questions</h2></div><div class="mb-faq-list">
+      <details><summary>When should I book my first antenatal appointment?<span>+</span></summary><p>Contact the maternity team as soon as you know you are pregnant so they can help plan your first visit and ongoing care.</p></details>
+      <details><summary>What should I bring to an antenatal visit?<span>+</span></summary><p>Bring any health or pregnancy records you have, a list of medicines you take, and any questions you would like to discuss.</p></details>
+      <details><summary>Can I choose a preferred doctor?<span>+</span></summary><p>You can share a preferred doctor in the appointment request. The team will confirm availability and your appointment details.</p></details>
+      <details><summary>How do I get help if I have an urgent concern?<span>+</span></summary><p>For urgent maternity concerns, call the hospital team directly or go to the nearest emergency department. Do not wait for an online appointment response.</p></details>
+    </div></section>
+    <section class="mb-emergency"><div class="container mb-emergency-inner"><span class="mb-emergency-icon">☎</span><div><p class="eyebrow">URGENT MATERNITY CONCERN?</p><h2>Speak to our hospital team</h2><p>If you need urgent help, call us now or go to the nearest emergency department.</p></div><a href="tel:+254700000000">Call +254 700 000 000 <span>→</span></a></div></section>
+    <section class="mb-booking-section" id="appointment"><div class="container mb-booking-layout"><div class="mb-booking-intro"><p class="eyebrow">YOUR NEXT STEP</p><h2>Request a maternity appointment</h2><p>Share a few details and your preferred date. Our maternity team will contact you to confirm the appointment.</p><div class="mb-booking-help"><span>✓</span><p><b>Already registered?</b><small>Your appointment request will be saved to your patient account, where you can track its status.</small></p></div><div class="mb-booking-help"><span>♡</span><p><b>Need urgent help?</b><small>Please call the hospital directly. Online requests are not monitored for emergencies.</small></p></div></div>
+      <div class="mb-form-card">
+        {% if messages %}{% for message in messages %}<div class="mb-alert {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+        {% if patient_profile %}
+          <form method="post" class="mb-form">{% csrf_token %}
+            {% if form.non_field_errors %}<div class="mb-alert error">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="mb-form-grid">
+              {% for field in form %}<label class="mb-field{% if field.name == 'additional_information' %} mb-field-wide{% endif %}"><span>{{ field.label }}{% if field.field.required %}<b aria-hidden="true">*</b>{% endif %}</span>{{ field }}{% if field.errors %}<small class="mb-field-error">{{ field.errors|striptags }}</small>{% endif %}</label>{% endfor %}
+            </div>
+            <p class="mb-form-privacy">Your information is shared with the hospital care team to arrange your visit.</p>
+            <button class="primary-btn mb-submit" type="submit">Send appointment request <span>→</span></button>
+          </form>
+        {% else %}
+          <div class="mb-login-prompt"><span class="mb-icon pink">♡</span><h3>Sign in to request your visit</h3><p>Maternity appointments are saved to a patient account so you can securely track your request and updates.</p><a class="primary-btn" href="{% url 'portal-login' %}?next={{ request.path }}#appointment">Sign in to continue <span>→</span></a><a class="mb-register-link" href="{% url 'portal-register' %}">New to the portal? Create a patient account</a></div>
+        {% endif %}
+      </div></div></section>
+  </main>
+  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
+  <script src="{% static 'js/site.js' %}" defer></script><script src="{% static 'js/mother-baby.js' %}?v=1" defer></script>
+  {% include 'chat_widget.html' %}<script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
+</body>
+</html>

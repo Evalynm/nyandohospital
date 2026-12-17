@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ description }}">
+  <title>{{ title }} | Nyando Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261216-still-background">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="header"><div class="container nav-wrap">
+    <a class="brand" href="{% url 'home' %}" aria-label="Nyando Hospital home"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="{% url 'home' %}#book">Book Appointment <span>→</span></a><a href="/portal/login/">Patient portal</a></nav>
+  </div></header>
+  <main class="content-page" id="main-content">
+    <section class="content-page-hero"><div class="container"><p class="eyebrow">NYANDO HOSPITAL · HERE FOR YOU</p><h1>{{ title }}</h1><p class="content-page-intro">{{ intro }}</p><p>{{ description }}</p>{% if page == 'contact' %}<a class="primary-btn" href="{% url 'home' %}#book">Request an Appointment <span>→</span></a>{% endif %}</div></section>
+    <section class="container content-page-body">
+      {% if page == 'about' %}
+        <div class="about-page-grid"><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Healthcare team meeting with families at a community clinic"><div><p class="eyebrow">CARE, CLOSE TO HOME</p><h2>Personal attention at every step</h2><p>From your first question to planning a visit, our team is here to listen and guide you. We aim to make it easier for families to find the care and information they need.</p><p>Explore our medical services, learn about the clinicians on our team, or contact us to discuss your visit.</p><a class="primary-btn" href="{% url 'services' %}">Explore our services <span>→</span></a></div></div>
+      {% elif page == 'services' %}
+        <div class="content-card-grid">{% for service in services %}<a class="content-card" href="{% url 'service-detail' service_slug=service.slug %}">{% if service.image_path %}<img src="{% static service.image_path %}" alt="{{ service.name }} at Nyando Hospital" loading="lazy">{% else %}<img src="{% static 'images/community-health-outreach.jpg' %}" alt="Healthcare team supporting the community" loading="lazy">{% endif %}<div><small>{% if service.department %}{{ service.department.name }}{% else %}Clinical care{% endif %}</small><h2>{{ service.name }}</h2><p>{{ service.description }}</p><b>View service <span>→</span></b></div></a>{% empty %}<p>Service information is being updated. Please contact our team for help.</p>{% endfor %}</div>
+        {% if proposed_services %}<h2 class="page-subheading">Additional services to consider</h2><div class="content-card-grid proposed-page-grid">{% for service in proposed_services %}<a class="content-card" href="{% url 'service-detail' service_slug=service.slug %}"><div><small>Future care option</small><h2>{{ service.name }}</h2><p>{{ service.description }}</p><b>View details <span>→</span></b></div></a>{% endfor %}</div>{% endif %}
+      {% elif page == 'doctors' %}
+        <div class="content-card-grid people-card-grid">{% for doctor in doctors %}<article class="content-card person-card"><img src="{% if doctor.photo_url %}{{ doctor.photo_url }}{% else %}{% static 'images/clinician-profile.jpg' %}{% endif %}" alt="{{ doctor }}" loading="lazy"><div><small>{{ doctor.department.name }}</small><h2>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h2><p>{{ doctor.specialty }}</p>{% if doctor.bio %}<p>{{ doctor.bio }}</p>{% endif %}<a href="{% if doctor.email %}mailto:{{ doctor.email }}{% else %}mailto:info@nyandohospital.co.ke?subject=Doctor%20enquiry{% endif %}">Contact us <span>→</span></a></div></article>{% empty %}<article class="content-card"><div><h2>Our clinical team</h2><p>Our team is ready to help with your care. Contact us to find the right clinician for your needs.</p><a href="{% url 'contact' %}">Contact our team <span>→</span></a></div></article>{% endfor %}</div>
+      {% elif page == 'community' %}
+        <div class="community-page-grid">{% for image, alt, heading, caption in gallery %}<figure><img src="{% static image %}" alt="{{ alt }}" loading="lazy"><figcaption><b>{{ heading }}</b><span>{{ caption }}</span></figcaption></figure>{% endfor %}</div>
+      {% elif page == 'contact' %}
+        <div class="contact-page-grid"><article class="contact-page-card"><span class="feature-icon">☎</span><h2>Call our team</h2><p>Speak with us about services and planning a visit.</p><a href="tel:+254700000000">+254 700 000 000</a></article><article class="contact-page-card"><span class="feature-icon">✉</span><h2>Email us</h2><p>Send us your questions and our team will follow up.</p><a href="mailto:info@nyandohospital.co.ke">info@nyandohospital.co.ke</a></article><article class="contact-page-card"><span class="feature-icon">⌖</span><h2>Find us</h2><p>Nyando, Kenya</p></article></div>
+        <div class="contact-departments"><h2>Departments</h2><div>{% for department in departments %}<span>{{ department.name }}</span>{% empty %}<p>Contact our team for department information.</p>{% endfor %}</div></div>
+      {% endif %}
+      <aside class="page-appointment"><div><p class="eyebrow">WE ARE HERE TO HELP</p><h2>Plan your next visit</h2><p>Send an appointment request and our team will help arrange your visit.</p></div><a class="primary-btn" href="{% url 'home' %}#book">Book an Appointment <span>→</span></a></aside>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% include 'chat_widget.html' %}
+  <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
+</body>
+</html>

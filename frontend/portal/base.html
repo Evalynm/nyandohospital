@@ -1,0 +1,24 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f8f5"><title>{% block title %}Patient Portal | Nyando Hospital{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+</head>
+<body class="portal-body">
+  <header class="portal-topbar"><a class="portal-brand" href="{% url 'home' %}"><span class="portal-brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL PORTAL</small></span></a><div class="portal-top-actions"><a href="{% url 'home' %}">Hospital website</a>{% if user.is_authenticated %}<form method="post" action="{% url 'portal-logout' %}">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>{% endif %}</div></header>
+  {% if user.is_authenticated %}<aside class="portal-sidebar"><div class="sidebar-user"><span class="avatar-circle">{{ user.first_name|first|default:user.username|first|upper }}</span><span><b>{{ user.get_full_name|default:user.username }}</b><small>{% if user.patient_profile %}Patient account{% elif user.employee_profile %}{{ user.employee_profile.get_role_display }}{% else %}Hospital account{% endif %}</small></span></div><nav aria-label="Portal navigation"><a href="{% url 'portal-dashboard' %}">Overview</a>{% if user.patient_profile %}<a href="{% url 'appointment-tracking' %}">My appointments</a><a class="side-book" href="{% url 'appointment-create' %}">Book appointment <span>＋</span></a>{% elif user.employee_profile %}<a href="{% url 'staff-dashboard' %}">Staff schedule</a>{% endif %}{% if user.is_superuser or user.is_staff %}<a href="/admin/">Administration</a>{% endif %}</nav><div class="sidebar-help"><b>Need help?</b><p>Contact the hospital team for support with your account or visit.</p><a href="{% url 'contact' %}">Contact Nyando Hospital →</a></div></aside>{% endif %}
+  <main class="portal-main{% if not user.is_authenticated %} portal-auth-main{% endif %}">
+    {% if messages %}<div class="portal-messages">{% for message in messages %}<p class="portal-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+    <footer class="portal-footer">© {% now 'Y' %} Nyando Hospital <span>•</span> Secure patient and staff portal</footer>
+  </main>
+  <script src="{% static 'js/portal.js' %}?v=2" defer></script>
+  {% include 'chat_widget.html' %}
+  <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
+</body>
+</html>

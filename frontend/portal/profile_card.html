@@ -1,0 +1,10 @@
+<section class="dashboard-panel profile-panel">
+  <div class="panel-heading"><div><h2>Patient profile</h2><p>Your account details used for appointment requests.</p></div></div>
+  <div class="profile-details">
+    <div><small>FULL NAME</small><b>{{ profile.patient.first_name }} {{ profile.patient.last_name }}</b></div>
+    <div><small>EMAIL ADDRESS</small><b>{{ user.email }}</b></div>
+    <div><small>PHONE NUMBER</small><b>{{ profile.patient.phone }}</b></div>
+    <div><small>DATE OF BIRTH</small><b>{{ profile.patient.date_of_birth|date:'d F Y'|default:'Not provided' }}</b></div>
+    <div><small>GENDER</small><b>{{ profile.get_gender_display|default:'Not provided' }}</b></div>
+  </div>
+</section>

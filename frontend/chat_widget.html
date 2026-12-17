@@ -1,0 +1,31 @@
+{% load static %}
+<div class="nh-chat" data-chat-root{% if user.is_authenticated and user.patient_profile %} data-patient-authenticated="true" data-patient-name="{{ user.patient_profile.patient.first_name }} {{ user.patient_profile.patient.last_name }}" data-patient-phone="{{ user.patient_profile.patient.phone }}" data-patient-email="{{ user.email }}"{% endif %}>
+  <button class="nh-chat-launcher" type="button" aria-label="Open Nyando Hospital assistant" aria-expanded="false" aria-controls="nh-chat-panel">
+    <img src="{% static 'images/chatbot-doctor-icon.jpg' %}?v=1" alt="" aria-hidden="true"><span>Chat with us</span>
+  </button>
+  <section class="nh-chat-panel" id="nh-chat-panel" aria-label="Nyando Hospital AI assistant" aria-hidden="true">
+    <header class="nh-chat-header">
+      <img src="{% static 'images/chatbot-doctor-icon.jpg' %}?v=1" alt="Nyando Hospital assistant avatar">
+      <div class="nh-chat-heading"><strong>Nyando Hospital</strong><span><i></i> AI assistant</span></div>
+      <button class="nh-chat-minimize" type="button" aria-label="Minimize chat">−</button>
+      <button class="nh-chat-close" type="button" aria-label="Close chat">×</button>
+    </header>
+    <div class="nh-chat-main">
+      <div class="nh-chat-messages" role="log" aria-live="polite" aria-relevant="additions text">
+        <article class="nh-message nh-message-assistant"><img src="{% static 'images/chatbot-doctor-icon.jpg' %}?v=1" alt=""><div><strong>Nyando Assistant</strong><p>Hello! I can help you explore hospital services, find a department, or request an appointment.</p><time>Just now</time></div></article>
+      </div>
+      <div class="nh-chat-suggestions" aria-label="Suggested questions">
+        <button type="button" data-prompt="What services does Nyando Hospital offer?">Our services</button>
+        <button type="button" data-prompt="What are your opening hours?">Opening hours</button>
+        <button type="button" data-booking-start>Book an appointment</button>
+      </div>
+      <div class="nh-chat-privacy">AI replies use hospital information and may be processed by OpenAI. Avoid sharing private medical or identifying details here. Booking details are sent to the hospital booking service and are not sent to OpenAI.</div>
+      <form class="nh-chat-form">
+        {% csrf_token %}
+        <label class="nh-sr-only" for="nh-chat-input">Type your message</label>
+        <input id="nh-chat-input" name="message" type="text" maxlength="1000" autocomplete="off" placeholder="Ask us anything..." required>
+        <button type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 16 7-16 7 2.5-7zM6.5 12H20"/></svg></button>
+      </form>
+    </div>
+  </section>
+</div>
