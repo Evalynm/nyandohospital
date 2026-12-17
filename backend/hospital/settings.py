@@ -123,8 +123,18 @@ REST_FRAMEWORK = {'DEFAULT_THROTTLE_RATES': {'anon': '30/minute'}}
 LOGIN_URL = 'portal-login'
 LOGIN_REDIRECT_URL = 'portal-dashboard'
 LOGOUT_REDIRECT_URL = 'portal-login'
-EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Nyando Hospital <no-reply@nyandohospital.co.ke>')
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', '')
+RESEND_TIMEOUT = int(os.environ.get('RESEND_TIMEOUT', '15'))
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'communications.resend_backend.ResendEmailBackend'
+    if RESEND_API_KEY else 'django.core.mail.backends.console.EmailBackend',
+)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    RESEND_FROM_EMAIL or 'Nyando Hospital <no-reply@nyandohospital.co.ke>',
+)
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() in ('1', 'true', 'yes')
