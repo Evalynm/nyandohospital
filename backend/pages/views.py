@@ -87,6 +87,8 @@ def mother_baby_care(request):
             data = form.cleaned_data
             department = Department.objects.filter(is_active=True, name__icontains='maternity').first()
             if not department:
+                department = Department.objects.filter(is_active=True, name__icontains='maternal').first()
+            if not department:
                 department = Department.objects.filter(is_active=True, name__icontains='reproductive').first()
             appointment = Appointment.objects.create(
                 patient=patient_profile.patient,

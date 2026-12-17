@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#f3f8f5"><title>{% block title %}Patient Portal | Nyando Hospital{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/portal.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}?v=6">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=1">
 </head>
 <body class="portal-body">
   <header class="portal-topbar"><a class="portal-brand" href="{% url 'home' %}"><span class="portal-brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL PORTAL</small></span></a><div class="portal-top-actions"><a href="{% url 'home' %}">Hospital website</a>{% if user.is_authenticated %}<form method="post" action="{% url 'portal-logout' %}">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>{% endif %}</div></header>
@@ -18,6 +19,7 @@
     <footer class="portal-footer">© {% now 'Y' %} Nyando Hospital <span>•</span> Secure patient and staff portal</footer>
   </main>
   <script src="{% static 'js/portal.js' %}?v=2" defer></script>
+  <script src="{% static 'js/polish.js' %}?v=1" defer></script>
   {% include 'chat_widget.html' %}
   <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
 </body>

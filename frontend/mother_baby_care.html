@@ -7,17 +7,18 @@
   <meta name="theme-color" content="#f4fbfa"><title>Mother &amp; Baby Care | Nyando Hospital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261216-still-background">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261217-menu-clean">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
-  <link rel="stylesheet" href="{% static 'css/mother-baby.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/mother-baby.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=1">
 </head>
 <body class="mother-baby-page">
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="header"><div class="container nav-wrap">
     <a class="brand" href="{% url 'home' %}" aria-label="Nyando Hospital home"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
-    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="#appointment">Book Appointment <span>→</span></a><a href="{% url 'portal-login' %}">Patient portal</a></nav>
+    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><details class="nav-dropdown"><summary>Services</summary><div class="nav-submenu"><a href="{% url 'services' %}">All medical services</a><a href="{% url 'mother-baby-care' %}">Mother &amp; Baby Care</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a></div></details><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="#appointment">Book Appointment <span>→</span></a><a href="{% url 'portal-login' %}">Patient portal</a></nav>
   </div></header>
   <main id="main-content">
     <section class="mb-hero"><div class="container mb-hero-inner"><div class="mb-hero-copy"><p class="eyebrow">NYANDO HOSPITAL · MOTHER &amp; BABY CARE</p><h1>Caring for Every Mother, <em>Every Baby</em></h1><p>Thoughtful support for your pregnancy, birth and your baby’s first days. Our care team is here to help you feel informed and cared for at every step.</p><a class="primary-btn" href="#appointment">Book an Appointment <span>→</span></a><div class="mb-hero-note"><span>♡</span> Compassionate care for growing families</div></div><div class="mb-hero-photo"><img src="{% static 'images/register-healthcare.jpg' %}" alt="Hospital clinicians ready to support mothers and families"><span>Care for you. Care for your little one.</span></div></div></section>
@@ -30,6 +31,7 @@
         <article class="mb-service-card"><span class="mb-icon blue">✧</span><p class="mb-card-step">04 · FIRST DAYS</p><h3>Newborn baby care</h3><p>Newborn checks and guidance on feeding, warmth, hygiene and when to seek help.</p><a href="#appointment">Ask about baby care <b>→</b></a></article>
       </div>
     </section>
+    <section class="mb-photo-band"><div class="container"><div class="mb-section-heading"><p class="eyebrow">MOTHER &amp; BABY CARE</p><h2>Support for the moments that matter</h2><p>From delivery support to your baby’s first days, our care team is here for your family.</p></div><div class="mb-photo-grid"><article class="mb-photo-card"><img src="{% static 'images/maternity-delivery-care.jpg' %}" alt="Nurses providing attentive bedside care"><div><span>DELIVERY SUPPORT</span><h3>Skilled care, with you at every step</h3></div></article><article class="mb-photo-card"><img src="{% static 'images/mother-newborn-support.jpg' %}" alt="A mother holding her newborn with a nurse nearby"><div><span>POSTNATAL CARE</span><h3>Gentle support for mother and baby</h3></div></article><article class="mb-photo-card"><img src="{% static 'images/newborn-care.jpg' %}" alt="A nurse holding and checking a newborn baby"><div><span>NEWBORN CARE</span><h3>Helping little ones get a healthy start</h3></div></article></div><p class="mb-photo-note">Photos are illustrative. Contact the maternity team for details about care at Nyando Hospital.</p></div></section>
     <section class="mb-learning"><div class="container mb-learning-inner"><div><p class="eyebrow">KNOWLEDGE FOR CONFIDENCE</p><h2>Feel informed at every step</h2><p>Our care team can talk with you about pregnancy, birth preparation, nutrition, breastfeeding, newborn care and recovery after delivery.</p><a class="mb-text-link" href="#appointment">Ask for guidance at your visit <span>→</span></a></div><div class="mb-learning-points"><div><span>01</span><p><b>Pregnancy education</b><small>Understand check-ups and changes through each trimester.</small></p></div><div><span>02</span><p><b>Birth preparation</b><small>Discuss your preferences and plan for your delivery.</small></p></div><div><span>03</span><p><b>Care after birth</b><small>Get support with recovery, feeding and newborn wellbeing.</small></p></div></div></div></section>
     <section class="mb-section container mb-faq" id="questions"><div class="mb-section-heading"><p class="eyebrow">GOOD TO KNOW</p><h2>Frequently asked questions</h2></div><div class="mb-faq-list">
       <details><summary>When should I book my first antenatal appointment?<span>+</span></summary><p>Contact the maternity team as soon as you know you are pregnant so they can help plan your first visit and ongoing care.</p></details>
@@ -56,7 +58,7 @@
       </div></div></section>
   </main>
   <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
-  <script src="{% static 'js/site.js' %}" defer></script><script src="{% static 'js/mother-baby.js' %}?v=1" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script><script src="{% static 'js/mother-baby.js' %}?v=1" defer></script><script src="{% static 'js/polish.js' %}?v=1" defer></script>
   {% include 'chat_widget.html' %}<script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
 </body>
 </html>

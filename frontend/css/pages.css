@@ -44,6 +44,8 @@
 @media(max-width:420px){.content-card-grid,.proposed-page-grid,.people-card-grid{grid-template-columns:1fr}.content-card>img{height:190px}.person-card>img{height:230px}.community-page-grid{grid-template-columns:1fr}.community-page-grid figure,.community-page-grid figure:first-child{min-height:210px}.community-page-grid img{min-height:210px}}
 
 .content-page-hero .container{animation:nh-rise-in .75s both}
+.doctors-hero{position:relative;isolation:isolate;display:flex;min-height:400px;align-items:center;padding-block:64px;background-image:linear-gradient(90deg,rgba(8,32,49,.84),rgba(8,32,49,.62) 54%,rgba(8,32,49,.28)),url('../images/doctors-team-hero.jpg');background-position:center 42%;background-size:cover}.doctors-hero .container{position:relative;z-index:1}.doctors-hero .eyebrow{color:#a8e3f5}.doctors-hero h1{color:#fff}.doctors-hero p:not(.eyebrow){color:#edf6fa}.doctors-hero .content-page-intro{font-weight:700}
+@media(max-width:760px){.doctors-hero{min-height:350px;padding-block:46px;background-position:58% center;background-image:linear-gradient(90deg,rgba(8,32,49,.82),rgba(8,32,49,.55)),url('../images/doctors-team-hero.jpg')}}
 .content-page-body>.about-page-grid,.content-card,.community-page-grid figure,.contact-departments,.contact-page-grid{animation:nh-rise-in .65s both}
 .content-card:nth-child(2),.community-page-grid figure:nth-child(2){animation-delay:.08s}
 .content-card:nth-child(3),.community-page-grid figure:nth-child(3){animation-delay:.16s}

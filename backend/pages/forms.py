@@ -1,23 +1,22 @@
 from django import forms
+from django.core.validators import RegexValidator
 from django.utils import timezone
 
+from appointments.models import Appointment
 from doctors.models import Doctor
 
 
 class MaternityAppointmentForm(forms.Form):
-    TRIMESTERS = (
-        ('first', 'First trimester (weeks 1–12)'),
-        ('second', 'Second trimester (weeks 13–27)'),
-        ('third', 'Third trimester (weeks 28–birth)'),
-    )
-
     mother_full_name = forms.CharField(max_length=160, label="Mother’s full name")
-    mother_phone = forms.CharField(max_length=30, label='Phone number')
+    mother_phone = forms.CharField(
+        max_length=30, label='Phone number',
+        validators=[RegexValidator(r'^\+?[0-9\s()\-]{7,20}$', 'Enter a valid phone number.')],
+    )
     mother_email = forms.EmailField(label='Email address')
     mother_date_of_birth = forms.DateField(
         label='Date of birth', widget=forms.DateInput(attrs={'type': 'date'}),
     )
-    pregnancy_trimester = forms.ChoiceField(label='Pregnancy stage', choices=TRIMESTERS)
+    pregnancy_trimester = forms.ChoiceField(label='Pregnancy stage', choices=Appointment.PregnancyTrimester.choices)
     expected_delivery_date = forms.DateField(
         label='Expected delivery date', widget=forms.DateInput(attrs={'type': 'date'}),
     )

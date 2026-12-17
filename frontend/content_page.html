@@ -9,19 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261216-still-background">
-  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261217-menu-clean">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="header"><div class="container nav-wrap">
     <a class="brand" href="{% url 'home' %}" aria-label="Nyando Hospital home"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
-    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="{% url 'home' %}#book">Book Appointment <span>→</span></a><a href="/portal/login/">Patient portal</a></nav>
+    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><details class="nav-dropdown"><summary>Services</summary><div class="nav-submenu"><a href="{% url 'services' %}">All medical services</a><a href="{% url 'mother-baby-care' %}">Mother &amp; Baby Care</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a></div></details><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="{% url 'home' %}#book">Book Appointment <span>→</span></a><a href="/portal/login/">Patient portal</a></nav>
   </div></header>
   <main class="content-page" id="main-content">
-    <section class="content-page-hero"><div class="container"><p class="eyebrow">NYANDO HOSPITAL · HERE FOR YOU</p><h1>{{ title }}</h1><p class="content-page-intro">{{ intro }}</p><p>{{ description }}</p>{% if page == 'contact' %}<a class="primary-btn" href="{% url 'home' %}#book">Request an Appointment <span>→</span></a>{% endif %}</div></section>
+    <section class="content-page-hero{% if page == 'doctors' %} doctors-hero{% endif %}"><div class="container"><p class="eyebrow">NYANDO HOSPITAL · HERE FOR YOU</p><h1>{{ title }}</h1><p class="content-page-intro">{{ intro }}</p><p>{{ description }}</p>{% if page == 'contact' %}<a class="primary-btn" href="{% url 'home' %}#book">Request an Appointment <span>→</span></a>{% endif %}</div></section>
     <section class="container content-page-body">
       {% if page == 'about' %}
         <div class="about-page-grid"><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Healthcare team meeting with families at a community clinic"><div><p class="eyebrow">CARE, CLOSE TO HOME</p><h2>Personal attention at every step</h2><p>From your first question to planning a visit, our team is here to listen and guide you. We aim to make it easier for families to find the care and information they need.</p><p>Explore our medical services, learn about the clinicians on our team, or contact us to discuss your visit.</p><a class="primary-btn" href="{% url 'services' %}">Explore our services <span>→</span></a></div></div>
@@ -41,6 +42,7 @@
   </main>
   <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
   <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/polish.js' %}?v=1" defer></script>
   {% include 'chat_widget.html' %}
   <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
 </body>

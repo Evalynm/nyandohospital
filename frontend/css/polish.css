@@ -1,0 +1,135 @@
+/* Nyando Hospital visual polish: progressive motion and shared interaction states. */
+:root {
+  --ui-ink: #17364b;
+  --ui-muted: #536b7b;
+  --ui-blue: #0878c9;
+  --ui-teal: #168b83;
+  --ui-border: #d8e6ed;
+  --ui-shadow: 0 12px 30px rgb(22 57 77 / 9%);
+  --ui-shadow-hover: 0 18px 38px rgb(22 57 77 / 15%);
+  --ui-motion: 300ms ease;
+}
+
+html { scroll-behavior: smooth; }
+body { color: var(--ui-ink); text-rendering: optimizeLegibility; }
+
+a, button, summary, input, select, textarea,
+.feature-card, .doctor-card, .gallery-card, .contact-page-card,
+.mb-service-card, .mb-form-card,
+.dashboard-panel, .stat-card, .auth-card, .page-appointment {
+  transition: color var(--ui-motion), background-color var(--ui-motion),
+    border-color var(--ui-motion), box-shadow var(--ui-motion),
+    transform var(--ui-motion), opacity var(--ui-motion);
+}
+
+button, input, select, textarea { font: inherit; }
+button, .primary-btn, .submit-btn, .portal-submit, .mb-submit, .footer-cta {
+  -webkit-tap-highlight-color: transparent;
+}
+button:active, .primary-btn:active, .submit-btn:active,
+.portal-submit:active, .mb-submit:active, .footer-cta:active {
+  transform: scale(.98);
+}
+
+a:focus-visible, button:focus-visible, summary:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #d2931d;
+  outline-offset: 3px;
+}
+
+.nav a:not(.nav-book) { position: relative; text-decoration: none; }
+.nav a:not(.nav-book)::after {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ui-teal);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--ui-motion);
+}
+.nav a:not(.nav-book):hover::after,
+.nav a:not(.nav-book):focus-visible::after { transform: scaleX(1); }
+
+.feature-card, .doctor-card, .gallery-card, .contact-page-card,
+.mb-service-card, .mb-form-card,
+.dashboard-panel, .stat-card, .auth-card, .page-appointment {
+  border-radius: 16px;
+}
+.feature-card:hover, .doctor-card:hover, .gallery-card:hover,
+.contact-page-card:hover, .mb-service-card:hover, .mb-form-card:hover,
+.dashboard-panel:hover, .stat-card:hover, .auth-card:hover,
+.page-appointment:hover {
+  box-shadow: var(--ui-shadow-hover);
+  transform: translateY(-3px);
+}
+.gallery-card { overflow: hidden; }
+.gallery-card img, .doctor-photo img { transition: transform 450ms ease; }
+.gallery-card:hover img, .doctor-card:hover .doctor-photo img { transform: scale(1.035); }
+
+input, select, textarea {
+  border-radius: 9px;
+  color: var(--ui-ink);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--ui-blue);
+  box-shadow: 0 0 0 4px rgb(8 120 201 / 13%);
+}
+
+.nav-dropdown summary { cursor: pointer; transition: color var(--ui-motion); }
+.nav-dropdown[open] summary { color: var(--ui-blue); }
+.nav-submenu { transform-origin: top; }
+.nav-dropdown[open] .nav-submenu { animation: ui-menu-in 180ms ease both; }
+@keyframes ui-menu-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+html.ui-motion-ready .ui-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+html.ui-motion-ready .ui-reveal.ui-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.hero-copy > :nth-child(2) { transition-delay: 80ms; }
+.hero-copy > :nth-child(3) { transition-delay: 150ms; }
+.hero-copy > :nth-child(4) { transition-delay: 220ms; }
+.ui-visible.hero-copy > * { animation: ui-hero-in 520ms ease both; }
+.ui-visible.hero-copy > :nth-child(2) { animation-delay: 80ms; }
+.ui-visible.hero-copy > :nth-child(3) { animation-delay: 150ms; }
+.ui-visible.hero-copy > :nth-child(4) { animation-delay: 220ms; }
+.hero-visual { transition-delay: 140ms !important; }
+@keyframes ui-hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mb-emergency-inner > a {
+  background: #a23b32;
+  color: #fff;
+}
+.mb-emergency-inner > a:hover { background: #812e28; }
+
+@media (max-width: 760px) {
+  .feature-card:hover, .doctor-card:hover, .gallery-card:hover,
+  .contact-page-card:hover, .mb-service-card:hover, .mb-form-card:hover,
+  .dashboard-panel:hover, .stat-card:hover, .auth-card:hover,
+  .page-appointment:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  html.ui-motion-ready .ui-reveal { opacity: 1; transform: none; }
+}
