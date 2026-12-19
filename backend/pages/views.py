@@ -1,4 +1,5 @@
 from django.http import JsonResponse
+from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -10,6 +11,7 @@ from departments.models import Department
 from doctors.models import Doctor
 from patients.models import Patient
 from services.models import Service
+from .models import CareerOpportunity
 from .forms import MaternityAppointmentForm
 
 
@@ -140,6 +142,11 @@ def content_page(request, page):
             'intro': 'We are ready to help you plan your visit.',
             'description': 'Reach our team by phone or email, or send an appointment request online. We will help you with the next steps.',
         },
+        'careers': {
+            'title': 'Careers at Nyando Hospital',
+            'intro': 'Build your future while caring for our community.',
+            'description': 'Explore employment, internship, and student attachment opportunities with our team. Contact us to ask about current openings and placement availability.',
+        },
     }
     context = {'page': page, **page_data[page]}
     if page == 'services':
@@ -161,6 +168,12 @@ def content_page(request, page):
         ]
     elif page == 'contact':
         context['departments'] = Department.objects.filter(is_active=True)
+    elif page == 'careers':
+        published_opportunities = CareerOpportunity.objects.filter(is_published=True)
+        context['opportunities'] = published_opportunities.filter(
+            Q(application_deadline__isnull=True) |
+            Q(application_deadline__gte=timezone.localdate())
+        )
     return render(request, 'content_page.html', context)
 
 

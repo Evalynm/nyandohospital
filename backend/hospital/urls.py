@@ -18,6 +18,7 @@ urlpatterns = [
     path('doctors/', content_page, {'page': 'doctors'}, name='doctors'),
     path('community/', content_page, {'page': 'community'}, name='community'),
     path('contact/', content_page, {'page': 'contact'}, name='contact'),
+    path('careers/', content_page, {'page': 'careers'}, name='careers'),
     path('mother-baby-care/', mother_baby_care, name='mother-baby-care'),
     path('', home, name='home'),
 ]

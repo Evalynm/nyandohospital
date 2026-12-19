@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261217-menu-clean">
-  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=1">
 </head>
@@ -19,10 +19,10 @@
   <header class="header"><div class="container nav-wrap">
     <a class="brand" href="{% url 'home' %}" aria-label="Nyando Hospital home"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
-    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><details class="nav-dropdown"><summary>Services</summary><div class="nav-submenu"><a href="{% url 'services' %}">All medical services</a><a href="{% url 'mother-baby-care' %}">Mother &amp; Baby Care</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a></div></details><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="{% url 'home' %}#book">Book Appointment <span>→</span></a><a href="/portal/login/">Patient portal</a></nav>
+    <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="{% url 'home' %}">Home</a><a href="{% url 'about' %}">About</a><details class="nav-dropdown"><summary>Services</summary><div class="nav-submenu"><a href="{% url 'services' %}">All medical services</a><a href="{% url 'mother-baby-care' %}">Mother &amp; Baby Care</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a></div></details><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'careers' %}">Careers</a><a href="{% url 'contact' %}">Contact</a><a class="nav-book" href="{% url 'home' %}#book">Book Appointment <span>→</span></a><a href="/portal/login/">Patient portal</a></nav>
   </div></header>
   <main class="content-page" id="main-content">
-    <section class="content-page-hero{% if page == 'doctors' %} doctors-hero{% endif %}"><div class="container"><p class="eyebrow">NYANDO HOSPITAL · HERE FOR YOU</p><h1>{{ title }}</h1><p class="content-page-intro">{{ intro }}</p><p>{{ description }}</p>{% if page == 'contact' %}<a class="primary-btn" href="{% url 'home' %}#book">Request an Appointment <span>→</span></a>{% endif %}</div></section>
+    <section class="content-page-hero{% if page == 'doctors' %} doctors-hero{% endif %}{% if page == 'careers' %} careers-hero{% endif %}"><div class="container"><p class="eyebrow">NYANDO HOSPITAL · HERE FOR YOU</p><h1>{{ title }}</h1><p class="content-page-intro">{{ intro }}</p><p>{{ description }}</p>{% if page == 'contact' %}<a class="primary-btn" href="{% url 'home' %}#book">Request an Appointment <span>→</span></a>{% endif %}</div></section>
     <section class="container content-page-body">
       {% if page == 'about' %}
         <div class="about-page-grid"><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Healthcare team meeting with families at a community clinic"><div><p class="eyebrow">CARE, CLOSE TO HOME</p><h2>Personal attention at every step</h2><p>From your first question to planning a visit, our team is here to listen and guide you. We aim to make it easier for families to find the care and information they need.</p><p>Explore our medical services, learn about the clinicians on our team, or contact us to discuss your visit.</p><a class="primary-btn" href="{% url 'services' %}">Explore our services <span>→</span></a></div></div>
@@ -36,11 +36,27 @@
       {% elif page == 'contact' %}
         <div class="contact-page-grid"><article class="contact-page-card"><span class="feature-icon">☎</span><h2>Call our team</h2><p>Speak with us about services and planning a visit.</p><a href="tel:+254700000000">+254 700 000 000</a></article><article class="contact-page-card"><span class="feature-icon">✉</span><h2>Email us</h2><p>Send us your questions and our team will follow up.</p><a href="mailto:info@nyandohospital.co.ke">info@nyandohospital.co.ke</a></article><article class="contact-page-card"><span class="feature-icon">⌖</span><h2>Find us</h2><p>Nyando, Kenya</p></article></div>
         <div class="contact-departments"><h2>Departments</h2><div>{% for department in departments %}<span>{{ department.name }}</span>{% empty %}<p>Contact our team for department information.</p>{% endfor %}</div></div>
+      {% elif page == 'careers' %}
+        <div class="career-gallery" aria-label="Careers and training at Nyando Hospital">
+          <figure class="career-gallery-students"><img src="{% static 'images/career-students.jpg' %}" alt="Medical students standing together outside a healthcare facility" loading="lazy"><figcaption>Learn and grow together</figcaption></figure>
+          <figure><img src="{% static 'images/career-team.jpg' %}" alt="Healthcare professionals working as a team" loading="lazy"><figcaption>Join a caring team</figcaption></figure>
+          <figure><img src="{% static 'images/career-operating-theatre.jpg' %}" alt="Surgeon performing a procedure in an operating theatre" loading="lazy"><figcaption>Support skilled patient care</figcaption></figure>
+        </div>
+        <section class="career-intro"><p class="eyebrow">GROW WITH US</p><h2>Make a difference through care</h2><p>Join a team committed to supporting patients and families across our community. We welcome enquiries from experienced professionals and students building their skills.</p></section>
+        <h2 class="page-subheading career-listing-heading">Current opportunities</h2>
+        <div class="career-opportunities">
+          {% for opportunity in opportunities %}
+            <article class="career-card"><span class="career-label">{{ opportunity.get_opportunity_type_display }}</span><h2>{{ opportunity.title }}</h2><p>{{ opportunity.summary }}</p>{% if opportunity.department %}<p><strong>Department:</strong> {{ opportunity.department }}</p>{% endif %}{% if opportunity.location %}<p><strong>Location:</strong> {{ opportunity.location }}</p>{% endif %}{% if opportunity.description %}<p>{{ opportunity.description|linebreaksbr }}</p>{% endif %}{% if opportunity.requirements %}<p><strong>Requirements:</strong><br>{{ opportunity.requirements|linebreaksbr }}</p>{% endif %}{% if opportunity.application_deadline %}<p><strong>Apply by:</strong> {{ opportunity.application_deadline|date:'j M Y' }}</p>{% endif %}<a class="primary-btn" href="mailto:info@nyandohospital.co.ke?subject={{ opportunity.title|urlencode }}">Apply by email</a></article>
+          {% empty %}
+            <article class="career-card career-empty"><span class="career-label">CAREER &amp; STUDENT PLACEMENTS</span><h2>No current listings</h2><p>There are no published opportunities at the moment. Contact us to ask about future vacancies, internships, or student attachments.</p><a class="primary-btn" href="mailto:info@nyandohospital.co.ke?subject=Career%20or%20placement%20enquiry">Contact the hospital</a></article>
+          {% endfor %}
+        </div>
+        <aside class="career-application"><h2>How to apply</h2><p>Email <a href="mailto:info@nyandohospital.co.ke">info@nyandohospital.co.ke</a> with your area of interest, qualifications or course, and preferred dates. For student placements, include your institution and any attachment or internship letter. Our team will advise you on availability and next steps.</p></aside>
       {% endif %}
       <aside class="page-appointment"><div><p class="eyebrow">WE ARE HERE TO HELP</p><h2>Plan your next visit</h2><p>Send an appointment request and our team will help arrange your visit.</p></div><a class="primary-btn" href="{% url 'home' %}#book">Book an Appointment <span>→</span></a></aside>
     </section>
   </main>
-  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
+  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'careers' %}">Careers</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/polish.js' %}?v=1" defer></script>
   {% include 'chat_widget.html' %}
