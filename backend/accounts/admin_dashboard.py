@@ -1,7 +1,7 @@
-from datetime import date
+from datetime import date, datetime, time
 
 from django.db.models import Count, Q
-from django.db.models.functions import TruncMonth
+from django.utils import timezone
 
 
 def admin_dashboard_context(request):
@@ -37,14 +37,23 @@ def admin_dashboard_context(request):
     for item in status_data:
         item['width'] = round(item['count'] * 100 / maximum) if maximum else 0
 
-    first_month = date.today().replace(day=1)
-    month_counts = {
-        row['month'].strftime('%Y-%m'): row['total']
-        for row in Appointment.objects.filter(scheduled_for__date__gte=first_month.replace(
-            year=first_month.year - 1 if first_month.month <= 6 else first_month.year,
-            month=first_month.month + 6 if first_month.month <= 6 else first_month.month - 6,
-        )).annotate(month=TruncMonth('scheduled_for')).values('month').annotate(total=Count('pk'))
-    }
+    first_month = timezone.localdate().replace(day=1)
+    first_chart_year, first_chart_month = first_month.year, first_month.month - 5
+    while first_chart_month <= 0:
+        first_chart_year -= 1
+        first_chart_month += 12
+    first_chart_day = date(first_chart_year, first_chart_month, 1)
+    chart_start = timezone.make_aware(
+        datetime.combine(first_chart_day, time.min), timezone.get_current_timezone(),
+    )
+    # Group in Python: MariaDB installations without loaded zoneinfo tables
+    # return NULL from CONVERT_TZ(), which breaks Django's TruncMonth().
+    month_counts = {}
+    for scheduled_for in Appointment.objects.filter(
+        scheduled_for__gte=chart_start,
+    ).values_list('scheduled_for', flat=True):
+        key = timezone.localtime(scheduled_for).strftime('%Y-%m')
+        month_counts[key] = month_counts.get(key, 0) + 1
     # Build the last six calendar months, including months with no appointments.
     months = []
     year, month = first_month.year, first_month.month

@@ -29,6 +29,27 @@ class PortalLoginForm(AuthenticationForm):
             user = UserModel._default_manager.filter(email__iexact=identifier).first()
         return user.get_username() if user else identifier
 
+    def clean(self):
+        try:
+            return super().clean()
+        except ValidationError:
+            # Inactive employee accounts are intentionally blocked until
+            # approval. Explain that state when the supplied password is valid
+            # instead of showing Django's generic bad-credentials message.
+            identifier = self.cleaned_data.get('username', '').strip()
+            password = self.cleaned_data.get('password', '')
+            user = User.objects.filter(username__iexact=identifier).first()
+            if user and not user.is_active and password and user.check_password(password):
+                employee = EmployeeProfile.objects.filter(user=user).first()
+                if employee and not employee.is_approved:
+                    raise ValidationError(
+                        'Your employee account is awaiting administrator approval. You can sign in after it is approved.'
+                    )
+                raise ValidationError(
+                    'This account is inactive. Contact the hospital team for help signing in.'
+                )
+            raise
+
 
 class PatientRegistrationForm(forms.Form):
     full_name = forms.CharField(max_length=160, label='Full name')

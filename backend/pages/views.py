@@ -99,12 +99,16 @@ def home(request):
             except ValueError as error:
                 messages.error(request, str(error) or 'Please enter a valid preferred date.')
 
+    active_services = Service.objects.filter(is_available=True, is_proposed=False).select_related('department')
+    active_doctors = Doctor.objects.filter(is_active=True, department__is_active=True)
     context = {
         'departments': departments,
-        'doctors': Doctor.objects.filter(is_active=True).select_related('department')[:8],
-        'services': Service.objects.filter(is_available=True, is_proposed=False).select_related('department'),
-        'featured_services': Service.objects.filter(is_available=True, is_proposed=False).select_related('department')[:6],
+        'doctors': active_doctors.select_related('department')[:8],
+        'services': active_services,
+        'featured_services': active_services[:6],
         'proposed_services': Service.objects.filter(is_available=True, is_proposed=True).select_related('department'),
+        'about_clinician_count': active_doctors.count(),
+        'about_service_count': active_services.count(),
         'patient_insurance': patient_insurance,
         'accepted_insurance_providers': InsuranceProvider.objects.filter(is_active=True),
     }
@@ -287,8 +291,9 @@ def service_detail(request, service_slug):
             ('images/clinician-profile.jpg', 'Healthcare professional'),
         ],
         'pediatric-services': [
-            ('images/outpatient-consultation.jpg', 'Doctor consulting a young patient'),
-            ('images/community-outreach-clinic.jpg', 'Healthcare team at a community clinic'),
+            ('images/pediatric-imaging-care.jpg', 'Child receiving a reassuring visit from a clinician'),
+            ('images/pediatric-well-baby.jpg', 'Pediatrician examining a baby during a well-baby visit'),
+            ('images/pediatric-checkup.jpg', 'Pediatrician checking a young patient with a stethoscope'),
         ],
         'pharmacy-services': [
             ('images/pharmacy-team.jpg', 'Healthcare worker in a pharmacy'),

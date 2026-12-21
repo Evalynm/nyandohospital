@@ -11,6 +11,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from appointments.models import Appointment
@@ -288,4 +289,9 @@ def notification_read(request, notification_id):
     notification = get_object_or_404(Notification, pk=notification_id, user=request.user)
     notification.is_read = True
     notification.save(update_fields=['is_read'])
-    return HttpResponseRedirect(request.POST.get('next') or reverse('patient-dashboard'))
+    next_url = request.POST.get('next', '')
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
+    ):
+        next_url = reverse('patient-dashboard')
+    return HttpResponseRedirect(next_url)
