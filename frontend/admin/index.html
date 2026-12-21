@@ -1,0 +1,37 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+{% if admin_dashboard %}
+<style>
+  .nh-dashboard{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 24px;color:var(--body-fg,#333)}
+  .nh-chart-card{padding:18px 20px;border:1px solid var(--hairline-color,#ddd);border-radius:8px;background:var(--darkened-bg,#fff)}
+  .nh-chart-card h2{margin:0 0 4px;font-size:16px}.nh-chart-card p{margin:0 0 16px;color:var(--body-quiet-color,#666);font-size:12px}
+  .nh-total{float:right;color:var(--body-quiet-color,#666);font-size:12px;font-weight:500}
+  .nh-status-list{display:grid;gap:11px}.nh-status-label{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
+  .nh-track{height:8px;overflow:hidden;border-radius:8px;background:var(--selected-bg,#eee)}.nh-fill{height:100%;border-radius:8px}
+  .nh-bars{display:flex;align-items:flex-end;justify-content:space-around;gap:12px;height:137px;padding:8px 4px 0;border-bottom:1px solid var(--hairline-color,#ddd)}
+  .nh-bar-group{display:flex;flex:1;height:100%;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;color:var(--body-quiet-color,#666)}
+  .nh-bar{width:min(34px,70%);min-height:4px;border-radius:5px 5px 0 0;background:#27845c}.nh-bar-group b{font-size:11px;color:var(--body-fg,#333)}
+  @media(max-width:760px){.nh-dashboard{grid-template-columns:1fr}}
+</style>
+<section class="nh-dashboard" aria-label="Appointment charts">
+  <article class="nh-chart-card">
+    <h2>Appointments by status <span class="nh-total">{{ admin_dashboard.total }} total</span></h2>
+    <p>Current appointment workload</p>
+    <div class="nh-status-list">
+      {% for item in admin_dashboard.statuses %}
+      <div><div class="nh-status-label"><span>{{ item.label }}</span><b>{{ item.count }}</b></div><div class="nh-track"><div class="nh-fill" style="width:{{ item.width }}%;background:{{ item.color }}"></div></div></div>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="nh-chart-card">
+    <h2>Appointments over time</h2><p>Scheduled appointments in the last six months</p>
+    <div class="nh-bars" role="img" aria-label="Monthly appointment counts for the last six months">
+      {% for item in admin_dashboard.months %}<div class="nh-bar-group"><b>{{ item.count }}</b><div class="nh-bar" style="height:{{ item.height }}%" title="{{ item.count }} appointments"></div><span>{{ item.label }}</span></div>{% endfor %}
+    </div>
+  </article>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}
