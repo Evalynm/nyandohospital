@@ -110,6 +110,18 @@ html.ui-motion-ready .ui-reveal.ui-visible {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Gentle movement on the highlighted words in major page headings. */
+.hero h1 em,
+.doctors-intro h2 em,
+.project-services-heading h2 em {
+  display: inline-block;
+  animation: ui-highlight-float 3.4s ease-in-out infinite;
+}
+@keyframes ui-highlight-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
 .mb-emergency-inner > a {
   background: #a23b32;
   color: #fff;
