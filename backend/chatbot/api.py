@@ -20,6 +20,7 @@ from departments.models import Department
 from doctors.models import Doctor
 from services.models import Service
 from insurance.models import AppointmentInsurance, InsuranceProvider, PatientInsurance
+from pages.models import CareerOpportunity, SiteContact
 
 try:
     from rest_framework import serializers
@@ -85,50 +86,98 @@ def validate_payload(serializer_class, data):
 
 
 def hospital_knowledge():
-    services = list(Service.objects.filter(is_available=True, is_proposed=False).values_list('name', flat=True))
-    departments = list(Department.objects.filter(is_active=True).values_list('name', flat=True))
+    services = list(
+        Service.objects.filter(is_available=True, is_proposed=False)
+        .select_related('department').values('name', 'description', 'details', 'fee_kes', 'department__name')
+    )
+    departments = list(Department.objects.filter(is_active=True).values('name', 'description'))
     doctors = list(
         Doctor.objects.filter(is_active=True, department__is_active=True)
-        .select_related('department').values_list('first_name', 'last_name', 'specialty', 'department__name')
+        .select_related('department').values(
+            'first_name', 'last_name', 'specialty', 'qualifications', 'availability', 'bio', 'department__name',
+        )
     )
+    contact = SiteContact.objects.filter(pk=1).first()
+    insurance_providers = list(InsuranceProvider.objects.filter(is_active=True).values_list('name', flat=True))
+    opportunities = list(
+        CareerOpportunity.objects.filter(is_published=True)
+        .values('title', 'opportunity_type', 'department', 'location', 'summary', 'application_deadline')
+    )
+    for opportunity in opportunities:
+        if opportunity['application_deadline']:
+            opportunity['application_deadline'] = opportunity['application_deadline'].isoformat()
     days = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
     weekdays = ', '.join(days[day] for day in sorted(BOOKING_WEEKDAYS))
     start_label = CLINIC_START.strftime('%I:%M %p').lstrip('0').lower()
     close_label = CLINIC_CLOSE.strftime('%I:%M %p').lstrip('0').lower()
     last_start = (datetime.combine(date.today(), CLINIC_CLOSE) - timedelta(minutes=SLOT_MINUTES)).strftime('%I:%M %p').lstrip('0').lower()
+    service_facts = []
+    for service in services:
+        fact = {'name': service['name'], 'description': service['description'], 'details': service['details']}
+        if service['department__name']:
+            fact['department'] = service['department__name']
+        if service['fee_kes'] is not None:
+            fact['fee_kes'] = str(service['fee_kes'])
+        service_facts.append(fact)
+    doctor_facts = [
+        {
+            'name': f"Dr. {doctor['first_name']} {doctor['last_name']}",
+            'specialty': doctor['specialty'], 'department': doctor['department__name'],
+            'qualifications': doctor['qualifications'], 'availability': doctor['availability'],
+            'bio': doctor['bio'],
+        }
+        for doctor in doctors
+    ]
     return {
         'hospital': 'Nyando Hospital',
         'location': 'Nyando, Kenya. A street address has not been provided.',
-        'opening_hours': f'{start_label} to {close_label} (Africa/Nairobi). Operating days have not been confirmed.',
-        'contact': 'The website does not have a verified phone number or email address configured.',
+        'contact': {
+            'phone': contact.phone if contact else '',
+            'email': contact.email if contact else '',
+        },
+        'appointment_booking': 'Patients can sign in to the patient portal to request appointments and track updates. A request is not confirmed until the hospital team approves or contacts the patient.',
         'appointment_hours': f'Appointments are offered {weekdays}, from {start_label} through {last_start}, in {SLOT_MINUTES}-minute slots. The hospital closes at {close_label}.',
         'departments': departments,
-        'services': services,
-        'doctors': [
-            {'name': f'Dr. {first} {last}', 'specialty': specialty, 'department': department}
-            for first, last, specialty, department in doctors
-        ],
+        'services': service_facts,
+        'doctors': doctor_facts,
+        'accepted_insurance_providers': insurance_providers,
+        'insurance_guidance': 'Patients can add insurance details in their patient account. Insurance verification is handled by authorized hospital employees. Appointment insurance selection is saved with that appointment.',
+        'published_careers': opportunities,
+        'patient_portal': 'Patient registration and login are available from the website. Patients can manage insurance details, request and track appointments, and see appointment notifications in their dashboard.',
     }
 
 
 def local_answer(message, knowledge):
     normalized = message.casefold()
     if any(word in normalized for word in ('hour', 'open', 'close', 'time are you')):
-        return f'Nyando Hospital opening hours are {knowledge["opening_hours"]}'
+        return f'Appointment booking hours are {knowledge["appointment_hours"]} These are appointment slots and do not confirm all hospital service opening hours.'
     if any(word in normalized for word in ('where', 'location', 'address', 'find you')):
         return f'Nyando Hospital is in {knowledge["location"]}'
     if any(word in normalized for word in ('phone', 'call', 'email', 'contact')):
-        return knowledge['contact']
+        contact = knowledge['contact']
+        return f"You can contact Nyando Hospital by phone at {contact['phone']} or email at {contact['email']}." if contact['phone'] and contact['email'] else 'The hospital contact details are not configured right now. Please use the contact page on the website.'
     if any(word in normalized for word in ('doctor', 'specialist', 'clinician')):
         if not knowledge['doctors']:
             return 'There are no active doctor profiles listed right now. Please contact the hospital team for current clinician information.'
-        names = ', '.join(f'{d["name"]} ({d["specialty"]}, {d["department"]})' for d in knowledge['doctors'])
+        names = '; '.join(f'{d["name"]} — {d["specialty"]}, {d["department"]}. Availability: {d["availability"]}' for d in knowledge['doctors'])
         return f'The active clinicians listed by Nyando Hospital are: {names}.'
     if 'department' in normalized:
-        return 'The active departments listed are: ' + (', '.join(knowledge['departments']) or 'No departments are currently listed.')
+        departments = '; '.join(f"{item['name']}: {item['description']}" if item['description'] else item['name'] for item in knowledge['departments'])
+        return 'The active departments listed are: ' + (departments or 'No departments are currently listed.')
     if any(word in normalized for word in ('service', 'services', 'treatment', 'care')):
-        return 'Nyando Hospital currently lists these available services: ' + (', '.join(knowledge['services']) or 'Please contact the hospital for current service information.')
-    return 'The AI assistant is not configured yet. I can still help with current hospital services, departments, clinicians, opening hours, and appointment requests.'
+        services = '; '.join(f"{item['name']}: {item['description']}" if item['description'] else item['name'] for item in knowledge['services'])
+        return 'Nyando Hospital currently lists these available services: ' + (services or 'Please contact the hospital for current service information.')
+    if any(word in normalized for word in ('insurance', 'insurer', 'provider', 'cover')):
+        providers = ', '.join(knowledge['accepted_insurance_providers']) or 'No insurance providers are currently listed as accepted.'
+        return f"Accepted insurance providers are: {providers}. {knowledge['insurance_guidance']}"
+    if any(word in normalized for word in ('appointment', 'book', 'booking', 'visit')):
+        return f"{knowledge['appointment_booking']} {knowledge['appointment_hours']}"
+    if any(word in normalized for word in ('account', 'dashboard', 'sign in', 'login', 'register')):
+        return knowledge['patient_portal']
+    if any(word in normalized for word in ('career', 'job', 'vacancy', 'internship')):
+        roles = knowledge['published_careers']
+        return 'Published opportunities: ' + '; '.join(f"{role['title']} ({role['location']})" for role in roles) if roles else 'There are no published career opportunities right now. Please check the Careers page later.'
+    return 'I can help with Nyando Hospital services, departments, clinicians, contact details, accepted insurance providers, patient accounts, career opportunities, and appointment requests. What would you like to know?'
 
 
 def call_openai(message, knowledge):
@@ -141,6 +190,7 @@ def call_openai(message, knowledge):
         'Never invent clinicians, services, prices, policies, contact details, addresses, or availability. '
         'If a fact is absent, say it has not been confirmed. For general health questions, provide brief general education only; do not diagnose or prescribe. '
         'For urgent or life-threatening symptoms, advise going to the nearest emergency department or contacting local emergency services now. '
+        'Use all relevant supplied hospital facts, including service descriptions, departments, clinicians, contact information, insurance providers, published careers, and appointment guidance. '
         'Do not solicit patient identifiers in a normal conversation. Booking details are handled separately and are never sent in this API request. '
         'Verified facts: ' + json.dumps(knowledge, ensure_ascii=False)
     )

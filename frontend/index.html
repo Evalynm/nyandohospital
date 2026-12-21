@@ -33,7 +33,7 @@
 
     <section class="care-finder container" aria-label="Find care at Nyando Hospital"><div class="care-finder-heading"><span class="finder-icon">✚</span><span><b>How can we help?</b><small>Find care and plan your visit</small></span></div><a href="#services"><span class="finder-label">EXPLORE</span><b>Medical services</b><span class="finder-arrow">↗</span></a><a href="#doctors"><span class="finder-label">MEET</span><b>Our clinical team</b><span class="finder-arrow">↗</span></a><a class="finder-action" href="#book">Book an appointment <span>→</span></a></section>
     <section class="feature-row container" id="about"><div class="clinic-photo"><img src="{% static 'images/community-outreach-clinic.jpg' %}" alt="Healthcare team meeting with families at a community clinic"><div class="clinic-caption"><span class="brand-mark">✚</span><b>Nyando Hospital<small>Care, close to home</small></b></div></div>
-      <article class="feature-card"><span class="feature-icon">⚕</span><h2>Our Clinic</h2><b class="feature-subtitle">Modern &amp; Comfortable</b><p>A welcoming environment with attentive staff and essential care for your family.</p><a href="#contact">Learn More <span>→</span></a></article>
+      <article class="feature-card"><span class="feature-icon">⚕</span><h2>Our Clinic</h2><b class="feature-subtitle">Modern &amp; Comfortable</b><p>A welcoming environment with attentive staff and essential care for your family.</p><a href="{% url 'about' %}">Learn More <span>→</span></a></article>
       <article class="feature-card"><span class="feature-icon">♧</span><h2>Our Services</h2><b class="feature-subtitle">Comprehensive Care</b><p>From preventive care to treatment, our team is here to support your health.</p><a href="#services">Explore Services <span>→</span></a></article>
       <article class="feature-card"><span class="feature-icon">▦</span><h2>Easy Appointments</h2><b class="feature-subtitle">Book in Minutes</b><p>Send an appointment request and our team will help you plan your visit.</p><a href="#book">Book Now <span>→</span></a></article>
     </section>
@@ -43,7 +43,7 @@
         {% for doctor in doctors %}
         <article class="doctor-card"><div class="doctor-photo"><img src="{% if doctor.photo_url %}{{ doctor.photo_url }}{% else %}{% static 'images/clinician-profile.jpg' %}{% endif %}" alt="{{ doctor }}"></div><h3>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h3><p>{{ doctor.specialty }}</p><small>✦ &nbsp; Nyando Hospital</small><a href="mailto:{{ site_contact.email }}?subject=Doctor%20enquiry">Contact us <span>→</span></a></article>
         {% empty %}
-        <article class="doctor-empty"><span class="feature-icon">♙</span><h3>Our clinical team</h3><p>Our team is ready to help with your care. Contact us to find the right clinician for your needs.</p><a href="#contact">Talk to our team <span>→</span></a></article>
+        <article class="doctor-empty"><span class="feature-icon">♙</span><h3>Our clinical team</h3><p>Our team is ready to help with your care. Contact us to find the right clinician for your needs.</p><a href="{% url 'contact' %}">Talk to our team <span>→</span></a></article>
         {% endfor %}
       </div>
     </div></section>
