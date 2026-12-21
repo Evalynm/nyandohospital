@@ -19,6 +19,7 @@ from accounts.models import PatientProfile
 from departments.models import Department
 from doctors.models import Doctor
 from services.models import Service
+from insurance.models import AppointmentInsurance, InsuranceProvider, PatientInsurance
 
 try:
     from rest_framework import serializers
@@ -44,6 +45,7 @@ if DRF_AVAILABLE:
         email = serializers.EmailField(required=False, allow_blank=True)
         department_id = serializers.IntegerField(min_value=1)
         doctor_id = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+        insurance_provider_id = serializers.IntegerField(min_value=1, required=False, allow_null=True)
         preferred_date = serializers.DateField()
         preferred_time = serializers.TimeField(format='%H:%M')
         reason = serializers.CharField(max_length=240, required=False, allow_blank=True, trim_whitespace=True)
@@ -193,7 +195,13 @@ def booking_options(request):
     )
     for doctor in doctors:
         doctor['name'] = f"Dr. {doctor.pop('first_name')} {doctor.pop('last_name')}"
-    return response({'departments': departments, 'doctors': doctors})
+    insurance_providers = []
+    if request.user.is_authenticated:
+        patient_profile = PatientProfile.objects.filter(user=request.user).select_related('patient').first()
+        coverage = PatientInsurance.objects.filter(patient=patient_profile.patient, has_insurance=True).first() if patient_profile else None
+        if coverage and coverage.verification_status != PatientInsurance.VerificationStatus.REJECTED:
+            insurance_providers = list(InsuranceProvider.objects.filter(is_active=True).values('id', 'name'))
+    return response({'departments': departments, 'doctors': doctors, 'insurance_providers': insurance_providers})
 
 
 def available_times(doctor, visit_date):
@@ -275,6 +283,7 @@ def validate_booking_payload(data):
     try:
         cleaned['department_id'] = int(cleaned['department_id'])
         cleaned['doctor_id'] = int(cleaned['doctor_id']) if cleaned.get('doctor_id') else None
+        cleaned['insurance_provider_id'] = int(cleaned['insurance_provider_id']) if cleaned.get('insurance_provider_id') else None
         cleaned['preferred_date'] = date.fromisoformat(str(cleaned['preferred_date']))
         cleaned['preferred_time'] = time.fromisoformat(str(cleaned['preferred_time']))
     except (ValueError, TypeError):
@@ -327,8 +336,16 @@ def create_chat_booking(request):
     try:
         department = Department.objects.get(pk=data['department_id'], is_active=True)
         doctor = Doctor.objects.get(pk=data['doctor_id'], department=department, is_active=True) if data.get('doctor_id') else None
+        insurance_provider = None
+        if data.get('insurance_provider_id'):
+            coverage = PatientInsurance.objects.filter(patient=patient_profile.patient, has_insurance=True).first()
+            if not coverage or coverage.verification_status == PatientInsurance.VerificationStatus.REJECTED:
+                return response({'error': 'Update your insurance details in the patient dashboard before using insurance.'}, 400)
+            insurance_provider = InsuranceProvider.objects.get(pk=data['insurance_provider_id'], is_active=True)
     except (Department.DoesNotExist, Doctor.DoesNotExist):
         return response({'error': 'That department or clinician is no longer available. Please refresh the options.'}, 400)
+    except InsuranceProvider.DoesNotExist:
+        return response({'error': 'That insurance provider is not currently accepted.'}, 400)
 
     scheduled_for = timezone.make_aware(datetime.combine(visit_date, preferred_time), timezone.get_current_timezone())
     try:
@@ -360,13 +377,16 @@ def create_chat_booking(request):
                 scheduled_for=scheduled_for, reason=reason,
                 status=Appointment.Status.REQUESTED,
             )
+            if insurance_provider:
+                AppointmentInsurance.objects.create(appointment=appointment, provider=insurance_provider)
     except (Doctor.DoesNotExist, Department.DoesNotExist):
         return response({'error': 'That clinician is no longer available. Please refresh the options.'}, 409)
 
     local_time = timezone.localtime(appointment.scheduled_for).strftime('%A, %d %B %Y at %I:%M %p')
     provider = str(doctor) if doctor else f'the {department.name} team'
+    insurance_note = f' using {insurance_provider.name}' if insurance_provider else ''
     return response({
-        'message': f'Your appointment request {appointment.reference} is received for {local_time} with {provider}. The hospital team will contact you to confirm it.',
+        'message': f'Your appointment request {appointment.reference} is received for {local_time} with {provider}{insurance_note}. The hospital team will contact you to confirm it.',
         'appointment_id': appointment.pk,
         'reference': appointment.reference,
         'status': appointment.get_status_display(),

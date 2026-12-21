@@ -1,4 +1,24 @@
 from django.db import models
+from django.core.validators import RegexValidator
+
+
+class SiteContact(models.Model):
+    phone = models.CharField(
+        max_length=30, default='+254 700 000 000',
+        validators=[RegexValidator(r'^\+?[0-9\s()\-]{7,30}$', 'Enter a valid phone number.')],
+    )
+    email = models.EmailField(default='info@nyandohospital.co.ke')
+
+    class Meta:
+        verbose_name = 'website contact details'
+        verbose_name_plural = 'website contact details'
+
+    @property
+    def phone_link(self):
+        return ''.join(character for character in self.phone if character.isdigit() or character == '+')
+
+    def __str__(self):
+        return 'Website contact details'
 
 
 class CareerOpportunity(models.Model):

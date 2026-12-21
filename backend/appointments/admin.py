@@ -6,16 +6,21 @@ from .models import Appointment
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = ('reference', 'scheduled_for', 'patient', 'department', 'doctor', 'service', 'is_maternity', 'status')
-    list_filter = ('status', 'is_maternity', 'scheduled_for', 'department', 'doctor', 'service')
+    list_display = ('reference', 'scheduled_for', 'patient', 'department', 'doctor', 'service', 'insurance_provider', 'is_maternity', 'status')
+    list_filter = ('status', 'is_maternity', 'scheduled_for', 'department', 'doctor', 'service', 'insurance_selection__provider')
     search_fields = (
         'patient__first_name', 'patient__last_name', 'patient__phone',
         'doctor__first_name', 'doctor__last_name', 'reference', 'mother_full_name', 'mother_phone', 'mother_email'
     )
     autocomplete_fields = ('patient', 'department', 'doctor', 'service')
     date_hierarchy = 'scheduled_for'
-    list_select_related = ('patient', 'doctor', 'service')
+    list_select_related = ('patient', 'doctor', 'service', 'insurance_selection__provider')
     actions = ('approve_appointments',)
+
+    @admin.display(description='Insurance provider')
+    def insurance_provider(self, obj):
+        selection = getattr(obj, 'insurance_selection', None)
+        return selection.provider.name if selection else 'Self-pay'
 
     @admin.action(description='Approve selected pending appointments')
     def approve_appointments(self, request, queryset):

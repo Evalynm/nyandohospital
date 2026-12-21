@@ -12,7 +12,7 @@ def sync_employee_access(profile):
     user.save(update_fields=['is_active', 'is_staff'])
     group, _created = Group.objects.get_or_create(name='Nyando Hospital Administrators')
     if profile.is_approved and profile.role == EmployeeProfile.Role.ADMINISTRATOR:
-        app_labels = ('appointments', 'patients', 'departments', 'doctors', 'services', 'accounts')
+        app_labels = ('appointments', 'patients', 'departments', 'doctors', 'services', 'accounts', 'insurance', 'pages')
         content_types = ContentType.objects.filter(app_label__in=app_labels)
         permissions = Permission.objects.filter(content_type__in=content_types)
         group.permissions.set(permissions)

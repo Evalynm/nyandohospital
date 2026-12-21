@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261217-menu-clean">
+  <link rel="stylesheet" href="{% static 'css/insurance-public.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=1">
 </head>
@@ -28,13 +29,13 @@
   </main>
   <footer class="footer-reference"><div class="footer-card container"><img class="footer-image" src="{% static 'images/ambulance-care.jpg' %}" alt="Paramedic providing care inside an ambulance" loading="lazy"><div class="footer-content">
     <div class="footer-promo"><p class="eyebrow">NYANDO HOSPITAL</p><h2>Compassionate care for you<br>and your family</h2><a class="footer-cta" href="{% url 'home' %}#book">Make an Appointment <span>↗</span></a></div>
-    <div class="footer-contact-row"><a href="tel:+254700000000">☎ &nbsp; +254 700 000 000</a><a href="mailto:info@nyandohospital.co.ke">✉ &nbsp; info@nyandohospital.co.ke</a><span>⌖ &nbsp; Nyando, Kenya</span></div>
-    <div class="footer-link-grid"><div><h3>Patient Care</h3><a href="{% url 'service-detail' 'outpatient-services' %}">Outpatient Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a><a href="{% url 'service-detail' 'inpatient-services' %}">Inpatient Services</a></div><div><h3>Our Services</h3><a href="{% url 'service-detail' 'maternity-and-reproductive-health' %}">Maternity &amp; Reproductive Health</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'optician-services' %}">Optician Services</a><a href="{% url 'service-detail' 'laboratory-services' %}">Laboratory Services</a></div><div><h3>About Nyando</h3><a href="{% url 'home' %}#about">About our hospital</a><a href="{% url 'home' %}#doctors">Our doctors</a><a href="{% url 'home' %}#community">Community care</a></div><div><h3>Get in Touch</h3><a href="{% url 'home' %}#book">Request an appointment</a><a href="tel:+254700000000">Call our team</a><a href="mailto:info@nyandohospital.co.ke">Send us an email</a></div></div>
+    <div class="footer-contact-row"><a href="tel:{{ site_contact.phone_link }}">☎ &nbsp; {{ site_contact.phone }}</a><a href="mailto:{{ site_contact.email }}">✉ &nbsp; {{ site_contact.email }}</a><span>⌖ &nbsp; Nyando, Kenya</span></div>
+    <div class="footer-link-grid"><div><h3>Patient Care</h3><a href="{% url 'service-detail' 'outpatient-services' %}">Outpatient Services</a><a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a><a href="{% url 'service-detail' 'inpatient-services' %}">Inpatient Services</a></div><div><h3>Our Services</h3><a href="{% url 'service-detail' 'maternity-and-reproductive-health' %}">Maternity &amp; Reproductive Health</a><a href="{% url 'service-detail' 'pediatric-services' %}">Pediatric Services</a><a href="{% url 'service-detail' 'optician-services' %}">Optician Services</a><a href="{% url 'service-detail' 'laboratory-services' %}">Laboratory Services</a></div><div><h3>About Nyando</h3><a href="{% url 'home' %}#about">About our hospital</a><a href="{% url 'home' %}#doctors">Our doctors</a><a href="{% url 'home' %}#community">Community care</a></div><div class=insurance-footer-group><h3>Insurance Services</h3>{% for provider in accepted_insurance_providers %}<span>{{ provider.name }}</span>{% empty %}<span>Contact us to ask about coverage.</span>{% endfor %}</div><div><h3>Get in Touch</h3><a href="{% url 'home' %}#book">Request an appointment</a><a href="tel:{{ site_contact.phone_link }}">Call our team</a><a href="mailto:{{ site_contact.email }}">Send us an email</a></div></div>
     <div class="footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Serving our community with care.</span></div>
   </div></div></footer>
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/polish.js' %}?v=1" defer></script>
   {% include 'chat_widget.html' %}
-  <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
+  <script src="{% static 'js/chatbot.js' %}?v=4" defer></script>
 </body>
 </html>

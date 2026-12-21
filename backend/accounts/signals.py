@@ -1,8 +1,8 @@
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import post_migrate, post_save, pre_save
 from django.dispatch import receiver
 
 from appointments.models import Appointment
-from .models import Notification, PatientProfile
+from .models import EmployeeProfile, Notification, PatientProfile
 
 
 @receiver(pre_save, sender=Appointment)
@@ -32,3 +32,20 @@ def notify_patient_of_appointment_change(sender, instance, created, **kwargs):
     profile = PatientProfile.objects.select_related('user').filter(patient=instance.patient).first()
     if profile:
         Notification.objects.create(user=profile.user, appointment=instance, title=title, message=message)
+
+
+@receiver(post_migrate)
+def refresh_hospital_admin_permissions(sender, **kwargs):
+    if sender.label != 'insurance':
+        return
+    from django.contrib.auth.models import Group, Permission
+    from django.contrib.contenttypes.models import ContentType
+    group, _created = Group.objects.get_or_create(name='Nyando Hospital Administrators')
+    content_types = ContentType.objects.filter(
+        app_label__in=('appointments', 'patients', 'departments', 'doctors', 'services', 'accounts', 'insurance', 'pages')
+    )
+    group.permissions.set(Permission.objects.filter(content_type__in=content_types))
+    for profile in EmployeeProfile.objects.filter(
+        is_approved=True, role=EmployeeProfile.Role.ADMINISTRATOR,
+    ).select_related('user'):
+        profile.user.groups.add(group)

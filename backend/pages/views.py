@@ -13,14 +13,16 @@ from departments.models import Department
 from doctors.models import Doctor
 from patients.models import Patient
 from services.models import Service
+from insurance.models import AppointmentInsurance, InsuranceProvider, PatientInsurance
 from .models import CareerOpportunity
 from .forms import MaternityAppointmentForm, DentalAppointmentForm
 
 
 def home(request):
     departments = Department.objects.filter(is_active=True)
+    patient_profile = getattr(request.user, 'patient_profile', None) if request.user.is_authenticated else None
+    patient_insurance = PatientInsurance.objects.filter(patient=patient_profile.patient).first() if patient_profile else None
     if request.method == 'POST':
-        patient_profile = getattr(request.user, 'patient_profile', None) if request.user.is_authenticated else None
         if patient_profile:
             full_name = f'{patient_profile.patient.first_name} {patient_profile.patient.last_name}'.strip()
             phone = patient_profile.patient.phone
@@ -51,12 +53,23 @@ def home(request):
                         phone=phone,
                     )
                 scheduled_for = timezone.make_aware(datetime.combine(visit_date, time(9, 0)))
-                appointment = Appointment.objects.create(
-                    patient=patient,
-                    department=department,
-                    scheduled_for=scheduled_for,
-                    status=Appointment.Status.REQUESTED,
-                )
+                provider_id = request.POST.get('insurance_provider', '').strip()
+                provider = None
+                if provider_id:
+                    if not patient_insurance or not patient_insurance.has_insurance or patient_insurance.verification_status == PatientInsurance.VerificationStatus.REJECTED:
+                        raise ValueError('Update your insurance details in the patient dashboard before using insurance.')
+                    provider = InsuranceProvider.objects.filter(pk=provider_id, is_active=True).first()
+                    if not provider:
+                        raise ValueError('Select an accepted insurance provider.')
+                with transaction.atomic():
+                    appointment = Appointment.objects.create(
+                        patient=patient,
+                        department=department,
+                        scheduled_for=scheduled_for,
+                        status=Appointment.Status.REQUESTED,
+                    )
+                    if provider:
+                        AppointmentInsurance.objects.create(appointment=appointment, provider=provider)
                 messages.success(request, f'Appointment request {appointment.reference} has been received. Our team will contact you to confirm the visit.')
                 return redirect('/#book')
             except ValueError as error:
@@ -68,6 +81,8 @@ def home(request):
         'services': Service.objects.filter(is_available=True, is_proposed=False).select_related('department'),
         'featured_services': Service.objects.filter(is_available=True, is_proposed=False).select_related('department')[:6],
         'proposed_services': Service.objects.filter(is_available=True, is_proposed=True).select_related('department'),
+        'patient_insurance': patient_insurance,
+        'accepted_insurance_providers': InsuranceProvider.objects.filter(is_active=True),
     }
     return render(request, 'index.html', context)
 
@@ -110,6 +125,8 @@ def dental_care(request):
                         service=dental_service, scheduled_for=scheduled_for,
                         reason=(data['service_name'] + (': ' + data['additional_information'] if data['additional_information'] else ''))[:240],
                     )
+                    if data.get('insurance_provider'):
+                        AppointmentInsurance.objects.create(appointment=appointment, provider=data['insurance_provider'])
                 messages.success(request, f'Dental appointment request {appointment.reference} has been received. Your care team will contact you to confirm it.')
                 return redirect('dental-care')
             except ValueError:
@@ -126,7 +143,7 @@ def dental_care(request):
 
 def mother_baby_care(request):
     patient_profile = getattr(request.user, 'patient_profile', None) if request.user.is_authenticated else None
-    form = MaternityAppointmentForm(request.POST or None)
+    form = MaternityAppointmentForm(request.POST or None, patient=patient_profile.patient if patient_profile else None)
     if request.method == 'POST':
         if not request.user.is_authenticated:
             return redirect(f'/portal/login/?next={request.path}#appointment')
@@ -140,20 +157,23 @@ def mother_baby_care(request):
                 department = Department.objects.filter(is_active=True, name__icontains='maternal').first()
             if not department:
                 department = Department.objects.filter(is_active=True, name__icontains='reproductive').first()
-            appointment = Appointment.objects.create(
-                patient=patient_profile.patient,
-                doctor=data['doctor'],
-                department=department,
-                scheduled_for=timezone.make_aware(datetime.combine(data['preferred_date'], time(9, 0))),
-                reason=data['additional_information'],
-                is_maternity=True,
-                mother_full_name=data['mother_full_name'],
-                mother_phone=data['mother_phone'],
-                mother_email=data['mother_email'],
-                mother_date_of_birth=data['mother_date_of_birth'],
-                pregnancy_trimester=data['pregnancy_trimester'],
-                expected_delivery_date=data['expected_delivery_date'],
-            )
+            with transaction.atomic():
+                appointment = Appointment.objects.create(
+                    patient=patient_profile.patient,
+                    doctor=data['doctor'],
+                    department=department,
+                    scheduled_for=timezone.make_aware(datetime.combine(data['preferred_date'], time(9, 0))),
+                    reason=data['additional_information'],
+                    is_maternity=True,
+                    mother_full_name=data['mother_full_name'],
+                    mother_phone=data['mother_phone'],
+                    mother_email=data['mother_email'],
+                    mother_date_of_birth=data['mother_date_of_birth'],
+                    pregnancy_trimester=data['pregnancy_trimester'],
+                    expected_delivery_date=data['expected_delivery_date'],
+                )
+                if data.get('insurance_provider'):
+                    AppointmentInsurance.objects.create(appointment=appointment, provider=data['insurance_provider'])
             messages.success(request, f'Maternity appointment request {appointment.reference} received. The care team will contact you to confirm your visit.')
             return redirect(f'/portal/patient/appointments/?reference={appointment.reference}')
     return render(request, 'mother_baby_care.html', {

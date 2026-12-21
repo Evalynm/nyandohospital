@@ -1,0 +1,18 @@
+.insurance-form-section{min-width:0;margin:3px 0 2px;padding:13px;border:1px solid #dce9e1;border-radius:9px;background:#f8fbf9}
+.insurance-form-section legend{padding:0 6px;color:#24533c;font-size:11px;font-weight:800}
+.insurance-check{display:flex;align-items:center;gap:8px;grid-template-columns:auto 1fr;cursor:pointer}
+.insurance-check input{width:16px;height:16px;min-height:16px;accent-color:#126746}
+.insurance-fields[hidden],[data-insurance-help][hidden]{display:none!important}
+.insurance-help,.insurance-help-text{margin:8px 0 0;color:#718579;font-size:10px;line-height:1.5}
+.insurance-dashboard-panel{margin-top:17px}
+.insurance-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:13px 0 16px}
+.insurance-summary span small,.insurance-summary span b{display:block}
+.insurance-summary span small{margin-bottom:4px;color:#819187;font-size:8px;font-weight:800;letter-spacing:.7px}
+.insurance-summary span b{color:#244b38;font-size:11px;overflow-wrap:anywhere}
+.insurance-summary>a{grid-column:1/-1;color:var(--portal-blue);font-size:10px;font-weight:700}
+.insurance-edit-form{padding-top:13px;border-top:1px solid #edf1ee}
+.insurance-edit-form>.portal-submit{justify-self:end}
+.status-verified{background:#e9f5eb;color:#35774b}
+.status-rejected{background:#fceeed;color:#a4493e}
+.status-pending{background:#fff5e3;color:#9d6a12}
+@media(max-width:600px){.insurance-summary{grid-template-columns:1fr 1fr}.insurance-form-section{padding:10px}}

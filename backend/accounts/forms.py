@@ -9,6 +9,7 @@ from django.db import transaction
 
 from departments.models import Department
 from patients.models import Patient
+from insurance.models import InsuranceProvider, PatientInsurance
 from .models import EmployeeProfile, PatientProfile
 
 User = get_user_model()
@@ -24,6 +25,12 @@ class PatientRegistrationForm(forms.Form):
     phone = forms.CharField(max_length=30)
     date_of_birth = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}))
     gender = forms.ChoiceField(choices=[('', 'Choose if you wish')] + list(PatientProfile.Gender.choices), required=False)
+    has_insurance = forms.BooleanField(required=False, label='I have medical insurance')
+    provider = forms.ModelChoiceField(queryset=InsuranceProvider.objects.filter(is_active=True), required=False, label='Insurance provider')
+    membership_number = forms.CharField(max_length=100, required=False, label='Membership number')
+    policy_number = forms.CharField(max_length=100, required=False, label='Policy number')
+    category = forms.ChoiceField(choices=[('', 'Select a category')] + list(PatientInsurance.Category.choices), required=False, label='Insurance category')
+    card = forms.FileField(required=False, label='Upload insurance card', widget=forms.ClearableFileInput(attrs={'accept': '.pdf,.jpg,.jpeg,.png,.webp'}))
     password1 = forms.CharField(label='Password', widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
     password2 = forms.CharField(label='Confirm password', widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
 
@@ -48,6 +55,12 @@ class PatientRegistrationForm(forms.Form):
             raise ValidationError('Enter a valid phone number.')
         return phone
 
+    def clean_card(self):
+        upload = self.cleaned_data.get('card')
+        if upload:
+            PatientInsurance.validate_card_file(upload)
+        return upload
+
     def clean(self):
         cleaned = super().clean()
         password = cleaned.get('password1')
@@ -59,6 +72,16 @@ class PatientRegistrationForm(forms.Form):
                 validate_password(password, candidate)
             except ValidationError as error:
                 self.add_error('password1', error)
+        if cleaned.get('has_insurance'):
+            for field, label in (
+                ('provider', 'insurance provider'),
+                ('membership_number', 'membership number'),
+                ('policy_number', 'policy number'),
+                ('category', 'insurance category'),
+                ('card', 'insurance card'),
+            ):
+                if not cleaned.get(field):
+                    self.add_error(field, f'Enter or select your {label}.')
         return cleaned
 
     @transaction.atomic
@@ -74,6 +97,17 @@ class PatientRegistrationForm(forms.Form):
             date_of_birth=self.cleaned_data['date_of_birth'],
         )
         PatientProfile.objects.create(user=user, patient=patient, gender=self.cleaned_data.get('gender', ''))
+        insured = self.cleaned_data.get('has_insurance', False)
+        PatientInsurance.objects.create(
+            patient=patient,
+            has_insurance=insured,
+            provider=self.cleaned_data.get('provider') if insured else None,
+            membership_number=self.cleaned_data.get('membership_number', '') if insured else '',
+            policy_number=self.cleaned_data.get('policy_number', '') if insured else '',
+            category=self.cleaned_data.get('category', '') if insured else '',
+            card=self.cleaned_data.get('card') if insured else None,
+            verification_status=PatientInsurance.VerificationStatus.PENDING if insured else PatientInsurance.VerificationStatus.NOT_APPLICABLE,
+        )
         return user
 
 

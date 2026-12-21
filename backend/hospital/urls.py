@@ -9,6 +9,7 @@ admin.site.index_title = 'Clinic management'
 
 urlpatterns = [
     path('portal/', include('accounts.urls')),
+    path('portal/insurance/', include('insurance.urls')),
     path('api/chat/', include('chatbot.urls')),
     path('admin/', admin.site.urls),
     path('health/', health_check, name='health-check'),

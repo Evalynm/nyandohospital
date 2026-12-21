@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'patients',
     'appointments',
     'payments',
+    'insurance.apps.InsuranceConfig',
     'chatbot',
     'accounts.apps.AccountsConfig',
 ]
@@ -62,6 +63,7 @@ TEMPLATES = [{
             'django.contrib.auth.context_processors.auth',
             'django.contrib.messages.context_processors.messages',
             'accounts.admin_dashboard.admin_dashboard_context',
+            'pages.context_processors.site_contact',
         ],
     },
 }]
@@ -79,7 +81,10 @@ if DB_ENGINE == 'mysql':
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
             'PORT': os.environ.get('DB_PORT', '3306'),
-            'OPTIONS': {'charset': 'utf8mb4'},
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'",
+            },
         }
     }
 elif DB_ENGINE == 'sqlite':
@@ -105,6 +110,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = '/static/'
+MEDIA_ROOT = BASE_DIR / 'private_uploads'
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 OPENAI_MODEL = os.environ.get('OPENAI_MODEL', 'gpt-6.3-astra')
 ABSTRACT_EMAIL_REPUTATION_API_KEY = os.environ.get('ABSTRACT_EMAIL_REPUTATION_API_KEY', '')

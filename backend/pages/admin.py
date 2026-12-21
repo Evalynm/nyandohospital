@@ -1,6 +1,21 @@
 from django.contrib import admin
 
-from .models import CareerOpportunity
+from .models import CareerOpportunity, SiteContact
+
+
+@admin.register(SiteContact)
+class SiteContactAdmin(admin.ModelAdmin):
+    fields = ('phone', 'email')
+
+    def has_add_permission(self, request):
+        return not SiteContact.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        obj.pk = 1
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(CareerOpportunity)

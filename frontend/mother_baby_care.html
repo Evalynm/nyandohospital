@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261217-menu-clean">
+  <link rel="stylesheet" href="{% static 'css/insurance-public.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
   <link rel="stylesheet" href="{% static 'css/mother-baby.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
@@ -39,7 +40,7 @@
       <details><summary>Can I choose a preferred doctor?<span>+</span></summary><p>You can share a preferred doctor in the appointment request. The team will confirm availability and your appointment details.</p></details>
       <details><summary>How do I get help if I have an urgent concern?<span>+</span></summary><p>For urgent maternity concerns, call the hospital team directly or go to the nearest emergency department. Do not wait for an online appointment response.</p></details>
     </div></section>
-    <section class="mb-emergency"><div class="container mb-emergency-inner"><span class="mb-emergency-icon">☎</span><div><p class="eyebrow">URGENT MATERNITY CONCERN?</p><h2>Speak to our hospital team</h2><p>If you need urgent help, call us now or go to the nearest emergency department.</p></div><a href="tel:+254700000000">Call +254 700 000 000 <span>→</span></a></div></section>
+    <section class="mb-emergency"><div class="container mb-emergency-inner"><span class="mb-emergency-icon">☎</span><div><p class="eyebrow">URGENT MATERNITY CONCERN?</p><h2>Speak to our hospital team</h2><p>If you need urgent help, call us now or go to the nearest emergency department.</p></div><a href="tel:{{ site_contact.phone_link }}">Call {{ site_contact.phone }} <span>→</span></a></div></section>
     <section class="mb-booking-section" id="appointment"><div class="container mb-booking-layout"><div class="mb-booking-intro"><p class="eyebrow">YOUR NEXT STEP</p><h2>Request a maternity appointment</h2><p>Share a few details and your preferred date. Our maternity team will contact you to confirm the appointment.</p><div class="mb-booking-help"><span>✓</span><p><b>Already registered?</b><small>Your appointment request will be saved to your patient account, where you can track its status.</small></p></div><div class="mb-booking-help"><span>♡</span><p><b>Need urgent help?</b><small>Please call the hospital directly. Online requests are not monitored for emergencies.</small></p></div></div>
       <div class="mb-form-card">
         {% if messages %}{% for message in messages %}<div class="mb-alert {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% endif %}
@@ -57,8 +58,8 @@
         {% endif %}
       </div></div></section>
   </main>
-  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
+  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'contact' %}">Contact</a></div><p>Serving our community with care.</p></div><div class="insurance-footer-group container"><h3>Insurance Services</h3>{% for provider in accepted_insurance_providers %}<span>{{ provider.name }}</span>{% empty %}<span>Contact us to ask about coverage.</span>{% endfor %}</div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
   <script src="{% static 'js/site.js' %}" defer></script><script src="{% static 'js/mother-baby.js' %}?v=1" defer></script><script src="{% static 'js/polish.js' %}?v=1" defer></script>
-  {% include 'chat_widget.html' %}<script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
+  {% include 'chat_widget.html' %}<script src="{% static 'js/chatbot.js' %}?v=4" defer></script>
 </body>
 </html>

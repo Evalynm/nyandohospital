@@ -17,6 +17,8 @@ from appointments.models import Appointment
 from chatbot.api import available_times, department_available_times
 from departments.models import Department
 from doctors.models import Doctor
+from insurance.forms import PatientInsuranceForm
+from insurance.models import AppointmentInsurance, InsuranceProvider, PatientInsurance
 from patients.models import Patient
 from .forms import EmployeeRegistrationForm, PatientRegistrationForm, PortalLoginForm
 from .models import EmployeeProfile, Notification, PatientProfile
@@ -36,7 +38,7 @@ def portal_register(request):
                 messages.success(request, 'Your employee registration is awaiting administrator approval. You can sign in after it is approved.')
                 return redirect('portal-login')
         else:
-            patient_form = PatientRegistrationForm(request.POST, prefix='patient')
+            patient_form = PatientRegistrationForm(request.POST, request.FILES, prefix='patient')
             if patient_form.is_valid():
                 user = patient_form.save()
                 login(request, user, backend='django.contrib.auth.backends.ModelBackend')
@@ -79,21 +81,27 @@ def _patient_profile(user):
 @login_required
 def patient_dashboard(request):
     profile = _patient_profile(request.user)
-    appointments = Appointment.objects.filter(patient=profile.patient).select_related('doctor', 'department')
+    appointments = Appointment.objects.filter(patient=profile.patient).select_related('doctor', 'department', 'insurance_selection__provider')
     upcoming = appointments.filter(scheduled_for__gte=timezone.now()).exclude(status__in=(Appointment.Status.CANCELLED, Appointment.Status.COMPLETED))
     history = appointments.filter(scheduled_for__lt=timezone.now()) | appointments.filter(status__in=(Appointment.Status.CANCELLED, Appointment.Status.COMPLETED))
     notifications = Notification.objects.filter(user=request.user)[:6]
+    insurance = PatientInsurance.objects.filter(patient=profile.patient).select_related('provider').first()
+    insured_appointments = appointments.filter(
+        insurance_selection__isnull=False,
+    ).select_related('insurance_selection__provider')[:8]
+    insurance_form = PatientInsuranceForm(instance=insurance or PatientInsurance(patient=profile.patient))
     return render(request, 'portal/patient_dashboard.html', {
         'profile': profile, 'upcoming': upcoming[:6], 'history': history[:6],
         'appointment_count': appointments.count(), 'pending_count': appointments.filter(status=Appointment.Status.REQUESTED).count(),
-        'notifications': notifications,
+        'notifications': notifications, 'insurance': insurance, 'insurance_form': insurance_form,
+        'insured_appointments': insured_appointments,
     })
 
 
 @login_required
 def appointment_tracking(request):
     profile = _patient_profile(request.user)
-    appointments = Appointment.objects.filter(patient=profile.patient).select_related('doctor', 'department')
+    appointments = Appointment.objects.filter(patient=profile.patient).select_related('doctor', 'department', 'insurance_selection__provider')
     reference = request.GET.get('reference', '').strip().upper()
     selected = appointments.filter(reference__iexact=reference).first() if reference else None
     return render(request, 'portal/tracking.html', {
@@ -115,12 +123,20 @@ def appointment_create(request):
         return redirect('portal-dashboard')
     departments = Department.objects.filter(is_active=True)
     doctors = Doctor.objects.filter(is_active=True, department__is_active=True).select_related('department')
+    providers = InsuranceProvider.objects.filter(is_active=True)
+    patient_insurance = PatientInsurance.objects.filter(patient=profile.patient).first()
     error = None
     if request.method == 'POST':
         try:
             department = departments.get(pk=request.POST.get('department'))
             doctor_id = request.POST.get('doctor') or None
             doctor = doctors.get(pk=doctor_id, department=department) if doctor_id else None
+            provider_id = request.POST.get('insurance_provider') or None
+            provider = providers.get(pk=provider_id) if provider_id else None
+            if provider and (not patient_insurance or not patient_insurance.has_insurance):
+                raise ValueError('Add insurance details to your patient profile before using insurance for an appointment.')
+            if provider and patient_insurance and patient_insurance.verification_status == PatientInsurance.VerificationStatus.REJECTED:
+                raise ValueError('Your insurance details need updating before they can be used. Please review the insurance section on your dashboard.')
             visit_date = datetime.strptime(request.POST.get('preferred_date', ''), '%Y-%m-%d').date()
             visit_time = time.fromisoformat(request.POST.get('preferred_time', ''))
             reason = request.POST.get('reason', '').strip()[:240]
@@ -129,16 +145,20 @@ def appointment_create(request):
             if visit_time.strftime('%H:%M') not in (available_times(doctor, visit_date) if doctor else department_available_times(department, visit_date)):
                 raise ValueError('That appointment time is no longer available. Choose another time.')
             scheduled_for = timezone.make_aware(datetime.combine(visit_date, visit_time), timezone.get_current_timezone())
-            appointment = Appointment.objects.create(
-                patient=profile.patient, department=department, doctor=doctor,
-                scheduled_for=scheduled_for, reason=reason,
-            )
+            with transaction.atomic():
+                appointment = Appointment.objects.create(
+                    patient=profile.patient, department=department, doctor=doctor,
+                    scheduled_for=scheduled_for, reason=reason,
+                )
+                if provider:
+                    AppointmentInsurance.objects.create(appointment=appointment, provider=provider)
             messages.success(request, f'Appointment request {appointment.reference} received. The hospital team will contact you to confirm it.')
             return redirect('appointment-tracking')
-        except (Department.DoesNotExist, Doctor.DoesNotExist, ValueError) as exc:
+        except (Department.DoesNotExist, Doctor.DoesNotExist, InsuranceProvider.DoesNotExist, ValueError) as exc:
             error = str(exc) or 'Enter valid appointment details.'
     return render(request, 'portal/appointment_form.html', {
         'departments': departments, 'doctors': doctors, 'error': error,
+        'providers': providers, 'patient_insurance': patient_insurance,
     })
 
 

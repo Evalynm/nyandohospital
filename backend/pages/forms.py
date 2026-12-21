@@ -6,6 +6,7 @@ from django.core.validators import RegexValidator
 
 from appointments.models import Appointment
 from doctors.models import Doctor
+from insurance.models import InsuranceProvider, PatientInsurance
 
 
 class MaternityAppointmentForm(forms.Form):
@@ -34,9 +35,16 @@ class MaternityAppointmentForm(forms.Form):
         widget=forms.Textarea(attrs={'rows': 3}),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, patient=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['doctor'].queryset = Doctor.objects.filter(is_active=True).select_related('department')
+        coverage = PatientInsurance.objects.filter(patient=patient, has_insurance=True).first() if patient else None
+        if coverage and coverage.verification_status != PatientInsurance.VerificationStatus.REJECTED:
+            self.fields['insurance_provider'] = forms.ModelChoiceField(
+                queryset=InsuranceProvider.objects.filter(is_active=True), required=False,
+                label='Insurance provider for this appointment', empty_label='Self-pay / do not use insurance',
+                initial=coverage.provider_id,
+            )
 
     def clean_mother_date_of_birth(self):
         date_of_birth = self.cleaned_data['mother_date_of_birth']
@@ -92,6 +100,13 @@ class DentalAppointmentForm(forms.Form):
         self.fields['dentist'].queryset = Doctor.objects.filter(is_active=True).filter(
             Q(specialty__icontains='dent') | Q(department__name__icontains='dent')
         ).select_related('department')
+        coverage = PatientInsurance.objects.filter(patient=patient, has_insurance=True).first() if patient else None
+        if coverage and coverage.verification_status != PatientInsurance.VerificationStatus.REJECTED:
+            self.fields['insurance_provider'] = forms.ModelChoiceField(
+                queryset=InsuranceProvider.objects.filter(is_active=True), required=False,
+                label='Insurance provider for this appointment', empty_label='Self-pay / do not use insurance',
+                initial=coverage.provider_id,
+            )
         if patient:
             self.initial.setdefault('full_name', f'{patient.first_name} {patient.last_name}'.strip())
             self.initial.setdefault('phone', patient.phone)

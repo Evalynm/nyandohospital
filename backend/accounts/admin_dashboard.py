@@ -1,6 +1,6 @@
 from datetime import date
 
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 
 
@@ -17,6 +17,7 @@ def admin_dashboard_context(request):
         return {}
 
     from appointments.models import Appointment
+    from insurance.models import InsuranceProvider, PatientInsurance
 
     status_rows = dict(
         Appointment.objects.values_list('status').annotate(total=Count('pk'))
@@ -63,5 +64,12 @@ def admin_dashboard_context(request):
             'total': sum(status_rows.values()),
             'statuses': status_data,
             'months': months,
+        },
+        'insurance_dashboard': {
+            'insured_patients': PatientInsurance.objects.filter(has_insurance=True).count(),
+            'providers': InsuranceProvider.objects.annotate(
+                patient_count=Count('patient_insurances', filter=Q(patient_insurances__has_insurance=True), distinct=True),
+                appointment_count=Count('appointment_insurances', distinct=True),
+            ),
         }
     }

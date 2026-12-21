@@ -164,6 +164,7 @@
       var result = await fetch('/api/chat/booking/options/', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
       booking.departments = result.departments || [];
       booking.doctors = result.doctors || [];
+      booking.insuranceProviders = result.insurance_providers || [];
       if (!booking.departments.length) throw new Error('No active departments are listed at the moment.');
       addOptions(booking.departments.map(function (d) { return { id: d.id, label: d.name }; }), function (department) {
         booking.data.department_id = department.id;
@@ -187,6 +188,38 @@
       addMessage('assistant', error.message || 'I could not load the current department list. Please try again.', false);
       booking = null;
     }
+  }
+
+  function confirmBooking() {
+    booking.stage = 'confirm';
+    var details = booking.data;
+    var insurance = details.insurance_provider_name || 'Self-pay / not using insurance';
+    addMessage('assistant', 'Please review your appointment request. Name: ' + details.full_name + '. Phone: ' + details.phone + '. Department: ' + details.department_name + '. Clinician: ' + details.doctor_name + '. Date: ' + details.preferred_date + ' at ' + details.preferred_time + '. Insurance: ' + insurance + '. Submit this request?', false);
+    addOptions([{ id: 'confirm', label: 'Submit request' }, { id: 'cancel', label: 'Cancel' }], async function (choice) {
+      if (choice.id === 'cancel') {
+        booking = null;
+        addMessage('assistant', 'The appointment request was cancelled. You can start again whenever you are ready.', false);
+        return;
+      }
+      var loading = typingCard();
+      try {
+        var payload = Object.assign({}, details);
+        delete payload.insurance_provider_name;
+        var result = await postJson('/api/chat/booking/', payload);
+        loading.remove();
+        booking = null;
+        addMessage('assistant', result.message, true);
+      } catch (error) {
+        loading.remove();
+        if (error.message && error.message.indexOf('just booked') !== -1) {
+          booking.stage = 'date';
+          addMessage('assistant', 'That time was taken while we were completing the request. Please choose a new date and time.', false);
+          addDatePicker();
+        } else {
+          addMessage('assistant', error.message || 'I could not submit the request. Please try again.', false);
+        }
+      }
+    });
   }
 
   async function continueBooking(value, fromPicker) {
@@ -253,32 +286,22 @@
       var reason = value.trim();
       booking.data.reason = reason.toLowerCase() === 'skip' ? '' : reason.slice(0, 240);
       addMessage('user', booking.data.reason ? 'Reason received' : 'No reason added', false);
-      booking.stage = 'confirm';
-      var details = booking.data;
-      addMessage('assistant', 'Please review your appointment request. Name: ' + details.full_name + '. Phone: ' + details.phone + '. Department: ' + details.department_name + '. Clinician: ' + details.doctor_name + '. Date: ' + details.preferred_date + ' at ' + details.preferred_time + '. Submit this request?', false);
-      addOptions([{ id: 'confirm', label: 'Submit request' }, { id: 'cancel', label: 'Cancel' }], async function (choice) {
-        if (choice.id === 'cancel') {
-          booking = null;
-          addMessage('assistant', 'The appointment request was cancelled. You can start again whenever you are ready.', false);
-          return;
-        }
-        var loading = typingCard();
-        try {
-          var result = await postJson('/api/chat/booking/', details);
-          loading.remove();
-          booking = null;
-          addMessage('assistant', result.message, true);
-        } catch (error) {
-          loading.remove();
-          if (error.message && error.message.indexOf('just booked') !== -1) {
-            booking.stage = 'date';
-            addMessage('assistant', 'That time was taken while we were completing the request. Please choose a new date and time.', false);
-            addDatePicker();
-          } else {
-            addMessage('assistant', error.message || 'I could not submit the request. Please try again.', false);
+      if (booking.insuranceProviders && booking.insuranceProviders.length) {
+        booking.stage = 'insurance';
+        addMessage('assistant', 'Which accepted insurance provider would you like to use for this appointment?', false);
+        addOptions([{ id: null, label: 'Self-pay / not using insurance' }].concat(booking.insuranceProviders.map(function (item) {
+          return { id: item.id, label: item.name };
+        })), function (choice) {
+          if (choice.id) {
+            booking.data.insurance_provider_id = choice.id;
+            booking.data.insurance_provider_name = choice.label;
           }
-        }
-      });
+          addMessage('user', choice.label, false);
+          confirmBooking();
+        });
+      } else {
+        confirmBooking();
+      }
       return;
     }
   }

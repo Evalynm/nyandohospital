@@ -32,6 +32,17 @@
     </div>
   </article>
 </section>
+<section class="nh-chart-card" style="margin:0 0 24px">
+  <h2>Insurance management</h2>
+  <p>{{ insurance_dashboard.insured_patients }} patients have medical insurance on file. Provider counts include patients and appointment selections.</p>
+  <div class="table-responsive">
+    <table>
+      <thead><tr><th>Provider</th><th>Accepted</th><th>Patients</th><th>Appointments</th></tr></thead>
+      <tbody>{% for provider in insurance_dashboard.providers %}<tr><td>{{ provider.name }}</td><td>{% if provider.is_active %}Yes{% else %}No{% endif %}</td><td>{{ provider.patient_count }}</td><td>{{ provider.appointment_count }}</td></tr>{% empty %}<tr><td colspan="4">No insurance providers configured.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <p><a href="{% url 'admin:insurance_patientinsurance_changelist' %}">Review patient insurance</a> · <a href="{% url 'admin:insurance_appointmentinsurance_changelist' %}">View appointment usage</a> · <a href="{% url 'admin:insurance_insuranceprovider_changelist' %}">Manage providers and reports</a></p>
+</section>
 {% endif %}
 {{ block.super }}
 {% endblock %}
