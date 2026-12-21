@@ -21,6 +21,20 @@ class SiteContact(models.Model):
         return 'Website contact details'
 
 
+class NewsletterSubscription(models.Model):
+    email = models.EmailField(unique=True)
+    is_active = models.BooleanField(default=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-subscribed_at']
+        verbose_name = 'newsletter subscriber'
+        verbose_name_plural = 'newsletter subscribers'
+
+    def __str__(self):
+        return self.email
+
+
 class CareerOpportunity(models.Model):
     class OpportunityType(models.TextChoices):
         JOB = 'job', 'Job'

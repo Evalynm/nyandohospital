@@ -4,6 +4,8 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -14,8 +16,30 @@ from doctors.models import Doctor
 from patients.models import Patient
 from services.models import Service
 from insurance.models import AppointmentInsurance, InsuranceProvider, PatientInsurance
-from .models import CareerOpportunity
-from .forms import MaternityAppointmentForm, DentalAppointmentForm
+from .models import CareerOpportunity, NewsletterSubscription
+from .forms import DentalAppointmentForm, MaternityAppointmentForm, NewsletterSignupForm
+
+
+def newsletter_subscribe(request):
+    if request.method != 'POST':
+        return redirect('home')
+    form = NewsletterSignupForm(request.POST)
+    next_url = request.POST.get('next', '')
+    if form.is_valid():
+        NewsletterSubscription.objects.update_or_create(
+            email=form.cleaned_data['email'].strip().lower(),
+            defaults={'is_active': True},
+        )
+        messages.success(request, 'You are subscribed to Nyando Hospital updates.', extra_tags='newsletter')
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error, extra_tags='newsletter')
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure(),
+    ):
+        next_url = reverse('home')
+    return redirect(next_url)
 
 
 def home(request):

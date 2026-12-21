@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import CareerOpportunity, SiteContact
+from .models import CareerOpportunity, NewsletterSubscription, SiteContact
 
 
 @admin.register(SiteContact)
@@ -29,3 +29,12 @@ class CareerOpportunityAdmin(admin.ModelAdmin):
         ('Opportunity', {'fields': ('title', 'opportunity_type', 'department', 'location', 'summary', 'description', 'requirements')}),
         ('Application', {'fields': ('application_deadline', 'is_published', 'created_at')}),
     )
+
+
+@admin.register(NewsletterSubscription)
+class NewsletterSubscriptionAdmin(admin.ModelAdmin):
+    list_display = ('email', 'is_active', 'subscribed_at')
+    list_filter = ('is_active', 'subscribed_at')
+    search_fields = ('email',)
+    list_editable = ('is_active',)
+    readonly_fields = ('subscribed_at',)

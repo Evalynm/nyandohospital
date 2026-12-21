@@ -18,6 +18,17 @@ User = get_user_model()
 class PortalLoginForm(AuthenticationForm):
     username = forms.CharField(label='Email address or username', widget=forms.TextInput(attrs={'autocomplete': 'username', 'autofocus': True}))
 
+    def clean_username(self):
+        """Resolve email and username logins case-insensitively."""
+        from django.contrib.auth import get_user_model
+
+        identifier = self.cleaned_data['username'].strip()
+        UserModel = get_user_model()
+        user = UserModel._default_manager.filter(username__iexact=identifier).first()
+        if user is None and '@' in identifier:
+            user = UserModel._default_manager.filter(email__iexact=identifier).first()
+        return user.get_username() if user else identifier
+
 
 class PatientRegistrationForm(forms.Form):
     full_name = forms.CharField(max_length=160, label='Full name')

@@ -9,6 +9,18 @@ from doctors.models import Doctor
 from insurance.models import InsuranceProvider, PatientInsurance
 
 
+class NewsletterSignupForm(forms.Form):
+    email = forms.EmailField(
+        max_length=254,
+        widget=forms.EmailInput(attrs={
+            'placeholder': 'Enter your email address',
+            'autocomplete': 'email',
+            'aria-label': 'Email address for hospital updates',
+        }),
+    )
+    consent = forms.BooleanField(label='I agree to receive hospital updates by email.')
+
+
 class MaternityAppointmentForm(forms.Form):
     mother_full_name = forms.CharField(max_length=160, label="Mother’s full name")
     mother_phone = forms.CharField(

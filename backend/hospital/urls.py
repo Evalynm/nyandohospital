@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
-from pages.views import home, health_check, content_page, mother_baby_care, dental_care
+from pages.views import home, health_check, content_page, mother_baby_care, dental_care, newsletter_subscribe
 from pages.views import service_detail
 
 admin.site.site_header = 'Nyando Hospital Administration'
@@ -13,6 +13,7 @@ urlpatterns = [
     path('api/chat/', include('chatbot.urls')),
     path('admin/', admin.site.urls),
     path('health/', health_check, name='health-check'),
+    path('newsletter/subscribe/', newsletter_subscribe, name='newsletter-subscribe'),
     path('services/<slug:service_slug>/', service_detail, name='service-detail'),
     path('about/', content_page, {'page': 'about'}, name='about'),
     path('services/', content_page, {'page': 'services'}, name='services'),

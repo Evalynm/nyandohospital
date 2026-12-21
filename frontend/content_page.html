@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261217-menu-clean">
-  <link rel="stylesheet" href="{% static 'css/insurance-public.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/insurance-public.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=1">
@@ -57,7 +57,7 @@
       <aside class="page-appointment"><div><p class="eyebrow">WE ARE HERE TO HELP</p><h2>Plan your next visit</h2><p>Send an appointment request and our team will help arrange your visit.</p></div><a class="primary-btn" href="{% url 'home' %}#book">Book an Appointment <span>→</span></a></aside>
     </section>
   </main>
-  <footer class="footer"><div class="container footer-main"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">✚</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a><div><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="{% url 'doctors' %}">Doctors</a><a href="{% url 'community' %}">Community</a><a href="{% url 'careers' %}">Careers</a><a href="{% url 'contact' %}">Contact</a></div><div class="insurance-footer-group"><h3>Insurance Services</h3>{% for provider in accepted_insurance_providers %}<span>{{ provider.name }}</span>{% empty %}<span>Contact us to ask about coverage.</span>{% endfor %}</div><p>Serving our community with care.</p></div><div class="container footer-bottom"><span>© {% now 'Y' %} Nyando Hospital</span><span>Nyando, Kenya</span></div></footer>
+  {% include "footer.html" %}
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/polish.js' %}?v=1" defer></script>
   {% include 'chat_widget.html' %}

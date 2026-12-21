@@ -1,0 +1,61 @@
+﻿<footer class="hospital-footer" id="site-footer">
+  <div class="hospital-footer-inner">
+    <section class="footer-newsletter" id="newsletter" aria-labelledby="newsletter-title">
+      <div class="footer-newsletter-copy">
+        <p class="footer-kicker">NYANDO HOSPITAL</p>
+        <h2 id="newsletter-title">Subscribe for hospital updates</h2>
+        <p>Receive occasional news and service updates from our team.</p>
+      </div>
+      <form method="post" action="{% url 'newsletter-subscribe' %}#newsletter" class="footer-newsletter-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}#newsletter">
+        <label class="visually-hidden" for="footer-email">Email address</label>
+        <input id="footer-email" name="email" type="email" maxlength="254" placeholder="Enter your email" autocomplete="email" required>
+        <label class="footer-consent"><input type="checkbox" name="consent" value="on" required><span>I agree to receive hospital updates by email.</span></label>
+        <button type="submit">Subscribe</button>
+        {% if messages %}<div class="footer-form-messages" aria-live="polite">{% for message in messages %}{% if 'newsletter' in message.tags %}<p class="{{ message.tags }}">{{ message }}</p>{% endif %}{% endfor %}</div>{% endif %}
+      </form>
+    </section>
+
+    <div class="footer-columns">
+      <section class="footer-brand-column">
+        <a class="footer-brand" href="{% url 'home' %}" aria-label="Nyando Hospital home"><span class="footer-brand-mark" aria-hidden="true">+</span><span><b>NYANDO</b><small>HOSPITAL</small></span></a>
+        <p>Compassionate care for you and your family in Nyando.</p>
+      </section>
+      <nav class="footer-column" aria-label="Explore Nyando Hospital">
+        <h2>Explore</h2>
+        <a href="{% url 'about' %}">About our hospital</a>
+        <a href="{% url 'doctors' %}">Our doctors</a>
+        <a href="{% url 'community' %}">Community care</a>
+        <a href="{% url 'careers' %}">Careers</a>
+      </nav>
+      <nav class="footer-column" aria-label="Hospital services">
+        <h2>Services</h2>
+        <a href="{% url 'services' %}">All medical services</a>
+        <a href="{% url 'mother-baby-care' %}">Mother &amp; Baby Care</a>
+        <a href="{% url 'dental-care' %}">Dental Care</a>
+        <a href="{% url 'service-detail' 'emergency-services' %}">Emergency Services</a>
+      </nav>
+      <section class="footer-column footer-insurance-column">
+        <h2>Insurance Services</h2>
+        <p class="footer-insurance-intro">Accepted providers</p>
+        <div class="footer-insurance-list">
+          {% for provider in accepted_insurance_providers %}<span>{{ provider.name }}</span>{% empty %}<span>Ask us about accepted insurance.</span>{% endfor %}
+        </div>
+        <a class="footer-column-action" href="{% url 'portal-register' %}">Add insurance to your account <span aria-hidden="true">→</span></a>
+        <a href="{% url 'portal-login' %}">Patient sign in</a>
+      </section>
+      <section class="footer-column footer-contact-column">
+        <h2>Contact us</h2>
+        <a href="tel:{{ site_contact.phone_link }}">{{ site_contact.phone }}</a>
+        <a href="mailto:{{ site_contact.email }}">{{ site_contact.email }}</a>
+        <span>Nyando, Kenya</span>
+        <a class="footer-contact-button" href="{% url 'contact' %}">Get in touch</a>
+      </section>
+    </div>
+  </div>
+  <div class="footer-copyright"><span>© {% now 'Y' %} Nyando Hospital</span><span>Serving our community with care.</span></div>
+</footer>
+
+
+
