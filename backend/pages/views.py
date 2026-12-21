@@ -5,6 +5,8 @@ from django.shortcuts import redirect
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from datetime import datetime, time
 from appointments.models import Appointment
 from departments.models import Department
@@ -12,7 +14,7 @@ from doctors.models import Doctor
 from patients.models import Patient
 from services.models import Service
 from .models import CareerOpportunity
-from .forms import MaternityAppointmentForm
+from .forms import MaternityAppointmentForm, DentalAppointmentForm
 
 
 def home(request):
@@ -43,12 +45,10 @@ def home(request):
                     patient = patient_profile.patient
                 else:
                     name_parts = full_name.split(maxsplit=1)
-                    patient, created = Patient.objects.get_or_create(
+                    patient = Patient.objects.create(
+                        first_name=name_parts[0],
+                        last_name=name_parts[1] if len(name_parts) > 1 else name_parts[0],
                         phone=phone,
-                        defaults={
-                            'first_name': name_parts[0],
-                            'last_name': name_parts[1] if len(name_parts) > 1 else name_parts[0],
-                        },
                     )
                 scheduled_for = timezone.make_aware(datetime.combine(visit_date, time(9, 0)))
                 appointment = Appointment.objects.create(
@@ -74,6 +74,54 @@ def home(request):
 
 def health_check(request):
     return JsonResponse({'status': 'ok', 'service': 'Nyando Hospital'})
+
+
+def dental_care(request):
+    patient_profile = getattr(request.user, 'patient_profile', None) if request.user.is_authenticated else None
+    patient = patient_profile.patient if patient_profile else None
+    form = DentalAppointmentForm(request.POST or None, patient=patient)
+    if request.method == 'POST':
+        if not patient_profile:
+            return redirect(f"/portal/login/?next={request.path}#dental-appointment")
+        if form.is_valid():
+            data = form.cleaned_data
+            scheduled_for = timezone.make_aware(
+                datetime.combine(data['preferred_date'], data['preferred_time']), timezone.get_current_timezone()
+            )
+            try:
+                with transaction.atomic():
+                    dentist = data['dentist']
+                    if dentist:
+                        Doctor.objects.select_for_update().get(pk=dentist.pk)
+                        booked = Appointment.objects.filter(doctor=dentist, scheduled_for=scheduled_for).exclude(
+                            status__in=(Appointment.Status.CANCELLED, Appointment.Status.COMPLETED)
+                        ).exists()
+                        if booked:
+                            form.add_error('preferred_time', 'That dentist was just booked. Please choose another time.')
+                            raise ValueError('time_unavailable')
+                    patient.first_name, _, patient.last_name = data['full_name'].partition(' ')
+                    patient.last_name = patient.last_name or patient.first_name
+                    patient.phone, patient.email = data['phone'], data['email']
+                    patient.save(update_fields=['first_name', 'last_name', 'phone', 'email'])
+                    dental_service = Service.objects.filter(slug='dental-services', is_available=True).first()
+                    department = dental_service.department if dental_service else Department.objects.filter(name__icontains='dental', is_active=True).first()
+                    appointment = Appointment.objects.create(
+                        patient=patient, doctor=dentist, department=department,
+                        service=dental_service, scheduled_for=scheduled_for,
+                        reason=(data['service_name'] + (': ' + data['additional_information'] if data['additional_information'] else ''))[:240],
+                    )
+                messages.success(request, f'Dental appointment request {appointment.reference} has been received. Your care team will contact you to confirm it.')
+                return redirect('dental-care')
+            except ValueError:
+                pass
+    dental_history = Appointment.objects.filter(patient=patient, service__slug='dental-services').select_related('doctor', 'service') if patient else []
+    dentists = Doctor.objects.filter(is_active=True).filter(
+        Q(specialty__icontains='dent') | Q(department__name__icontains='dent')
+    ).select_related('department')
+    return render(request, 'dental_care.html', {
+        'form': form, 'patient_profile': patient_profile, 'dentists': dentists,
+        'dental_history': dental_history,
+    })
 
 
 def mother_baby_care(request):
@@ -209,6 +257,11 @@ def service_detail(request, service_slug):
         ],
         'radiology-and-imaging': [
             ('images/outpatient-checkup.jpg', 'A patient receiving a clinical checkup'),
+        ],
+        'optician-services': [
+            ('images/optician-equipment.jpg', 'Optometrist performing an eye examination'),
+            ('images/optician-vision-test.jpg', 'Patient checking vision through prescription glasses'),
+            ('images/optician-glasses-fitting.jpg', 'Optician helping a patient try on eyeglasses'),
         ],
     }
     context = {

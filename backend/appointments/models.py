@@ -7,7 +7,7 @@ from django.core.validators import RegexValidator
 class Appointment(models.Model):
     class Status(models.TextChoices):
         REQUESTED = 'requested', 'Pending'
-        CONFIRMED = 'confirmed', 'Confirmed'
+        CONFIRMED = 'confirmed', 'Approved'
         COMPLETED = 'completed', 'Completed'
         CANCELLED = 'cancelled', 'Cancelled'
         RESCHEDULED = 'rescheduled', 'Rescheduled'

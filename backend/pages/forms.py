@@ -1,6 +1,8 @@
 from django import forms
-from django.core.validators import RegexValidator
+from django.db.models import Q
 from django.utils import timezone
+from datetime import datetime
+from django.core.validators import RegexValidator
 
 from appointments.models import Appointment
 from doctors.models import Doctor
@@ -57,4 +59,59 @@ class MaternityAppointmentForm(forms.Form):
             self.add_error('expected_delivery_date', 'Enter a future expected delivery date.')
         if delivery and visit and delivery < visit:
             self.add_error('expected_delivery_date', 'Expected delivery date should be on or after the appointment date.')
+        return cleaned
+
+
+DENTAL_SERVICES = (
+    ('General Dental Checkups', 'General Dental Checkups'),
+    ('Teeth Cleaning and Polishing', 'Teeth Cleaning and Polishing'),
+    ('Tooth Extraction', 'Tooth Extraction'),
+    ('Tooth Filling', 'Tooth Filling'),
+    ('Root Canal Treatment', 'Root Canal Treatment'),
+    ('Teeth Whitening', 'Teeth Whitening'),
+    ('Braces and Orthodontics', 'Braces and Orthodontics'),
+    ("Children's Dental Care", "Children's Dental Care"),
+    ('Emergency Dental Care', 'Emergency Dental Care'),
+    ('Gum Disease Treatment', 'Gum Disease Treatment'),
+)
+
+
+class DentalAppointmentForm(forms.Form):
+    full_name = forms.CharField(max_length=160, label='Patient full name')
+    phone = forms.CharField(max_length=30, validators=[RegexValidator(r'^\+?[0-9\s()\-]{7,20}$', 'Enter a valid phone number.')])
+    email = forms.EmailField(label='Email address')
+    service_name = forms.ChoiceField(choices=DENTAL_SERVICES, label='Dental service required')
+    dentist = forms.ModelChoiceField(queryset=Doctor.objects.none(), required=False, empty_label='No preference', label='Preferred dentist')
+    preferred_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}), label='Appointment date')
+    preferred_time = forms.TimeField(widget=forms.TimeInput(attrs={'type': 'time'}), label='Preferred time')
+    additional_information = forms.CharField(max_length=180, required=False, widget=forms.Textarea(attrs={'rows': 3}), label='Additional information')
+
+    def __init__(self, *args, patient=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.patient = patient
+        self.fields['dentist'].queryset = Doctor.objects.filter(is_active=True).filter(
+            Q(specialty__icontains='dent') | Q(department__name__icontains='dent')
+        ).select_related('department')
+        if patient:
+            self.initial.setdefault('full_name', f'{patient.first_name} {patient.last_name}'.strip())
+            self.initial.setdefault('phone', patient.phone)
+            self.initial.setdefault('email', patient.email)
+
+    def clean_preferred_date(self):
+        date = self.cleaned_data['preferred_date']
+        if date < timezone.localdate():
+            raise forms.ValidationError('Choose today or a future date.')
+        return date
+
+    def clean(self):
+        cleaned = super().clean()
+        dentist = cleaned.get('dentist')
+        date = cleaned.get('preferred_date')
+        visit_time = cleaned.get('preferred_time')
+        if dentist and date and visit_time:
+            scheduled_for = timezone.make_aware(datetime.combine(date, visit_time), timezone.get_current_timezone())
+            if Appointment.objects.filter(doctor=dentist, scheduled_for=scheduled_for).exclude(
+                status__in=(Appointment.Status.CANCELLED, Appointment.Status.COMPLETED)
+            ).exists():
+                self.add_error('preferred_time', 'That dentist already has an appointment at this time. Choose another time.')
         return cleaned

@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
-from pages.views import home, health_check, content_page, mother_baby_care
+from pages.views import home, health_check, content_page, mother_baby_care, dental_care
 from pages.views import service_detail
 
 admin.site.site_header = 'Nyando Hospital Administration'
@@ -20,5 +20,6 @@ urlpatterns = [
     path('contact/', content_page, {'page': 'contact'}, name='contact'),
     path('careers/', content_page, {'page': 'careers'}, name='careers'),
     path('mother-baby-care/', mother_baby_care, name='mother-baby-care'),
+    path('dental-care/', dental_care, name='dental-care'),
     path('', home, name='home'),
 ]

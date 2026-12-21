@@ -9,7 +9,7 @@ class DoctorAdmin(admin.ModelAdmin):
     search_fields = ('first_name', 'last_name', 'specialty', 'email', 'phone')
     autocomplete_fields = ('department',)
     fieldsets = (
-        ('Profile', {'fields': ('first_name', 'last_name', 'specialty', 'department', 'photo_url', 'bio')}),
+        ('Profile', {'fields': ('first_name', 'last_name', 'specialty', 'qualifications', 'availability', 'department', 'photo_url', 'bio')}),
         ('Contact', {'fields': ('phone', 'email')}),
         ('Availability', {'fields': ('is_active',)}),
     )

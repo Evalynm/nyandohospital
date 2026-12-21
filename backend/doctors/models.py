@@ -5,6 +5,8 @@ class Doctor(models.Model):
     first_name = models.CharField(max_length=80)
     last_name = models.CharField(max_length=80)
     specialty = models.CharField(max_length=120)
+    qualifications = models.CharField(max_length=180, blank=True)
+    availability = models.CharField(max_length=120, blank=True, default='By appointment')
     department = models.ForeignKey(
         'departments.Department', on_delete=models.PROTECT, related_name='doctors'
     )
