@@ -17,7 +17,7 @@
   var today = new Date();
   var localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   document.querySelectorAll('input[type=\"date\"]').forEach(function (field) {
-    if (field.name === 'date_of_birth') field.max = localDate;
+    if (field.name === 'date_of_birth' || field.name.endsWith('-date_of_birth')) field.max = localDate;
     else if (!field.min) field.min = localDate;
   });
 

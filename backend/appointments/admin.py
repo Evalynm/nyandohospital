@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.contrib import messages
+from django.db import transaction
 from .models import Appointment
 
 
@@ -13,3 +15,23 @@ class AppointmentAdmin(admin.ModelAdmin):
     autocomplete_fields = ('patient', 'department', 'doctor', 'service')
     date_hierarchy = 'scheduled_for'
     list_select_related = ('patient', 'doctor', 'service')
+    actions = ('approve_appointments',)
+
+    @admin.action(description='Approve selected pending appointments')
+    def approve_appointments(self, request, queryset):
+        pending = queryset.filter(status=Appointment.Status.REQUESTED).select_related('patient')
+        approved = 0
+        with transaction.atomic():
+            for appointment in pending:
+                appointment.status = Appointment.Status.CONFIRMED
+                appointment.save(update_fields=['status'])
+                approved += 1
+
+        if approved:
+            self.message_user(
+                request,
+                f'{approved} appointment' + (' was' if approved == 1 else 's were') + ' approved. Patients were notified in their portal.',
+                messages.SUCCESS,
+            )
+        else:
+            self.message_user(request, 'No pending appointments were selected.', messages.WARNING)

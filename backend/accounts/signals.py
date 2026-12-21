@@ -19,8 +19,13 @@ def notify_patient_of_appointment_change(sender, instance, created, **kwargs):
         title = 'Appointment request received'
         message = 'Your appointment request has been added to your account.'
     elif getattr(instance, '_previous_status', None) != instance.status:
-        title = 'Appointment status updated'
-        message = f'Your appointment {instance.reference} is now {instance.get_status_display()}.'
+        if instance.status == Appointment.Status.CONFIRMED:
+            title = 'Your appointment has been approved'
+            when = instance.scheduled_for.strftime('%A, %d %B at %I:%M %p')
+            message = f'Your appointment request {instance.reference} has been approved for {when}. Sign in to your patient portal to view the details.'
+        else:
+            title = 'Appointment status updated'
+            message = f'Your appointment {instance.reference} is now {instance.get_status_display()}.'
     else:
         return
 

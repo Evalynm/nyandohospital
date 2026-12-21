@@ -9,6 +9,13 @@ def admin_dashboard_context(request):
     if request.path != '/admin/' or not request.user.is_active or not request.user.is_staff:
         return {}
 
+    employee = getattr(request.user, 'employee_profile', None)
+    is_hospital_admin = request.user.is_superuser or (
+        employee and employee.is_approved and employee.role == 'administrator'
+    )
+    if not is_hospital_admin:
+        return {}
+
     from appointments.models import Appointment
 
     status_rows = dict(

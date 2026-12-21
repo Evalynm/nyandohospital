@@ -104,7 +104,15 @@ def appointment_tracking(request):
 
 @login_required
 def appointment_create(request):
-    profile = _patient_profile(request.user)
+    profile = getattr(request.user, 'patient_profile', None)
+    if profile is None:
+        if request.user.is_staff:
+            return redirect('/admin/')
+        messages.error(
+            request,
+            'Appointment booking requires a patient account. Sign in with a patient account or create one to book a visit.',
+        )
+        return redirect('portal-dashboard')
     departments = Department.objects.filter(is_active=True)
     doctors = Doctor.objects.filter(is_active=True, department__is_active=True).select_related('department')
     error = None

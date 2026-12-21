@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block welcome-msg %}
+  {% translate 'Welcome,' %} <strong>{% translate 'Administrator' %}</strong>.
+{% endblock %}
