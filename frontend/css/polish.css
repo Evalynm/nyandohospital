@@ -105,6 +105,15 @@ html.ui-motion-ready .ui-reveal.ui-visible {
 .ui-visible.hero-copy > :nth-child(3) { animation-delay: 150ms; }
 .ui-visible.hero-copy > :nth-child(4) { animation-delay: 220ms; }
 .hero-visual { transition-delay: 140ms !important; }
+.ui-visible.hero-copy .hero-word {
+  display: inline-block;
+  animation: ui-word-arrive 480ms cubic-bezier(.2, .7, .25, 1) both;
+  animation-delay: calc(var(--word-index) * 85ms);
+}
+@keyframes ui-word-arrive {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes ui-hero-in {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
